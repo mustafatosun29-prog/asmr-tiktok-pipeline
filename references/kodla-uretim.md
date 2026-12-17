@@ -1,0 +1,45 @@
+# Kodla Video Üretimi (ücretsiz)
+
+Kullanıcı ücretli API istemiyor. Videolar bu ortamda Python (numpy, Pillow) ve ffmpeg ile üretilir.
+API, anahtar veya kredi gerekmez. TikTok'taki "satisfying simulation" videoları da böyle yapılır.
+
+## Hazır şablonlar
+`scripts/sim_halkalar.py`: **kullanıcının seçtiği mekanik, varsayılan** (bkz. `ornek-stil.md`). İç içe dönen
+halkalar kırılır, toplar çoğalır, sayaç artar ve finalde toplar serbest kalır.
+`scripts/sim_top_siralama.py`: **top sıralama** (YouTube'da en iyi tür; öğlen slotunun varsayılanı).
+
+`scripts/sim_yaris.py`: **renk yarışı** (2. örnek; oyun slotunun varsayılanı). Kareler tuğla kırıp şeritlerden
+geçer, kapı açılınca bitişe ilk değen kazanır (bkz. `ornek-stil.md`).
+
+`scripts/sim_cogalan.py`: aynı minimal tarzda, yaya değince bölünen toplar (çeşitlilik için).
+
+`scripts/sim_bounce.py <cikti.mp4> --sure 12 --tohum <sayı>`: Çember içinde zıplayan top. Top her
+çarpmada büyür, rengi değişir ve pentatonik bir nota çalar. Bu script'i **başlangıç noktası** olarak kullan.
+Her gün aynı videoyu basmak yerine yeni bir sahne yaz.
+
+## Yeni sahne yazma (her gün yapılması beklenen)
+`02_analiz.json` dosyasındaki formüle uygun yeni bir script yaz: `03_video/sahne.py`.
+`sim_bounce.py` dosyasındaki iskeleti kopyala. Bu iskelet şunları yapar: 540x960 boyutunda çizer, 2x
+büyütür, ham kareleri ffmpeg'e aktarır, olaylardan sesi sentezler ve -14 LUFS'a normalize eder.
+
+Oyun ASMR'ı sahne fikirleri:
+- **Top sıralama:** renkli toplar tüpler arasında tek tek yer değiştirir ve sonunda renkler ayrışır. Her toplamada "tık" sesi çalar.
+- **Dönen boşluklu halkalar:** top içteki halkadaki boşluktan dışarı kaçar, her kaçışta halka patlar ve akor çalar.
+- **Domino veya bilye yolu:** zincirleme hareket olur, her çarpmada yükselen bir nota çalar.
+- **Piksel boyama:** gizli bir desen hücre hücre dolar, her hücrede yumuşak "pop" sesi çalar.
+- ~~Klavye ASMR~~ (az izlendi, kullanma): üstten görülen bir klavyede tuşlar ritmik biçimde basılır. Ses, kısa filtrelenmiş gürültüyle sentezlenen "thock" sesidir.
+
+Klasik slot için stilize fikirler (gerçekçi slime veya sabun kodla yapılamaz):
+- ~~Kum/blok kesme~~ (az izlendi, kullanma): Ses: kısa gürültü + düşük geçiren filtre ile "kesme" sesi.
+- Kum veya parçacık dökülmesi ve yığılması. Ses: yumuşak beyaz gürültü dokusu.
+- Renk karışımı veya mürekkep yayılması. Ses: sakin, yavaş tonlar.
+
+Ses kuralları: müzik değil ASMR dokusu üret. Sesler yumuşak, tok ve tekrar eden olsun. Ani ve
+yüksek sesler kullanma. Her görsel olay bir sesle eşleşsin; tatmin hissini bu eşleşme yaratır.
+Sesi asla internetten indirme. Hepsini numpy ile sentezle, böylece telif riski olmaz.
+
+Görsel kurallar: koyu sade arka plan, doygun renkler ve akıcı 30 fps hareket kullan. Video ilk
+saniyede hareketle başlasın. Son 2 saniyede bir "doruk" anı olsun (patlama, tamamlanma).
+Var olan bir oyunun adı, karakteri veya görünümü kullanılmaz (bkz. `oyun-asmr.md`).
+
+Hız: 4 çekirdekte 12 saniyelik bir video yaklaşık 6 saniyede üretilir. Script hata verirse düzelt ve tekrar çalıştır.

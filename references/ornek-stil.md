@@ -1,0 +1,102 @@
+# Kullanıcının Stil Örnekleri (öncelikli)
+
+Kullanıcı beğendiği tarzı iki örnek videoyla gösterdi. Bu dosya o videodan çıkarıldı ve trend
+araştırmasının **önüne geçer**. Yeni sahne yazarken bu kurallara uy.
+
+## Örnek videonun özeti
+X (Twitter) paylaşımının ekran kaydı. Video yaklaşık 1:40 uzunluğunda, sayaç etiketi "BOLINHAS"
+(Portekizce "toplar"), 2,3 bin beğeni almış.
+- Simsiyah zemin, ortada **ince beyaz bir çember** (çizgi kalınlığı yaklaşık 2–3 px).
+- Çemberin içinde **minicik renkli toplar** var (çapı yaklaşık 10–12 px; sarı, yeşil, turuncu, mavi,
+  beyaz, kırmızı). Toplar iz bırakmaz. Yerçekimi var ve toplar hep yükseğe zıplar, enerji kaybetmez.
+- Çemberin kenarında **gri, kalın bir yay** dolaşır, gelip gider ve boyu değişir.
+- Çemberin üstünde küçük harfli bir etiket ve altında **büyük bir sayaç** var. Toplar **çoğaldıkça**
+  sayaç artar: 1 → 2 → 3 → 5 → 8 → … Videoyu sürükleyen şey bu büyüme.
+- **Ses:** müzik yok. Her çarpmada kısa ve keskin bir **tık** sesi var. Toplar çoğaldıkça tıklar
+  sıklaşır ve tık yağmuruna döner. Ses seviyesi yaklaşık -20 LUFS.
+- **Minimalizm:** parıltı, iz, arka plan süsü veya yazı efekti yok. Bütün dikkat sayıda ve seste.
+
+## Kullanıcının seçtiği mekanik: İÇ İÇE HALKALAR (varsayılan)
+Kullanıcı deneme videolarını gördü ve mekanik olarak **iç içe dönen halkaları** seçti:
+- Ortada tek bir top var. Etrafında boşluklu, farklı hız ve yönde dönen **30 ince halka** var.
+- Bir top halkanın boşluğundan çıkınca o halka parçalanıp dökülür, 2 yeni top doğar, sayaç artar
+  ve cam gibi bir akor çalar. Altta "kalan halka / toplam" göstergesi var.
+- **Final:** son halka kırılınca bütün toplar serbest kalıp ekrandan dökülür. İsteğe bağlı olarak
+  ortada final yazısı belirir (yılbaşında "2027").
+- Şablon: `scripts/sim_halkalar.py`. Video, son halka kırılınca kendiliğinden biter (genelde 50–65 sn).
+
+## Slotlara göre şablon (rotasyon)
+- **sabah (09:00): İÇ İÇE HALKALAR**, enerjik, `scripts/sim_halkalar.py` (`--sakin` yok).
+- **oyun (13:00): TOP SIRALAMA**, `scripts/sim_top_siralama.py` (aşağıda).
+- **klasik (21:00):** tek günlerde İÇ İÇE HALKALAR (`--sakin`, sabahkinden farklı: halka sayısı,
+  renkler, boşluk), çift günlerde RENK YARIŞI (`scripts/sim_yaris.py`).
+
+## Veriye göre öncelik (17 Aralık 2026 analizi)
+- YouTube: top sıralama videoları ortalama ~1.900 izlenme ve %86–127 izlenme oranı aldı; en iyisi
+  oydu. Kavanoza kum ~1.230, klavye ~1.180 (izlenme oranı düşük), kum kesme ~880 (en zayıf).
+- TikTok: halka videoları en iyi sonucu aldı (1.447 ve 1.195). Renk yarışı ilk iki gün 65–84 izlenme
+  aldı; henüz erken, gün aşırı denenmeye devam ediyor.
+- Kısa ve döngüye giren videolar YouTube'da tekrar izleniyor (%100 üstü izlenme oranı). Top sıralama
+  bu yüzden 20–40 sn tutulur.
+- İnteraktif kullanımda kullanıcı hangisini isterse onu kullan. Belirtmezse halkalarla başla.
+
+## Halkalar için kurallar
+1. **Hazır şablon:** `scripts/sim_halkalar.py` (varsayılan). Parametreler: `--tohum` (her gün
+   farklı; tarih kullan, ör. 20261216), `--halka`, `--bosluk`, `--dogum`, `--etiket`,
+   `--tema normal|yilbasi`, `--final-yazi`, `--sakin` (akşam slotu için). Eski çoğalan toplar
+   şablonu (`scripts/sim_cogalan.py`) yalnızca ara sıra çeşitlilik için kullanılabilir.
+2. **Varyasyon üret, aynısını basma.** Halka mekaniği sabit kalır; her gün küçük şeyleri değiştir:
+   halka sayısı (24–36), boşluk genişliği, dönüş hızları, top renkleri, halka renkleri (ör. gökkuşağı
+   geçişi), çember yerine altıgen halkalar, final yazısı. `--bosluk` ve `--halka` değerlerini, video
+   45–90 sn sürecek şekilde ayarla. Script sonunda süreyi yazar; aralık dışındaysa ayarı değiştirip
+   yeniden üret. Görsel dil
+   (siyah zemin, ince çizgi, minik toplar, büyük sayaç, tık sesi) aynı kalsın.
+3. **Süre:** örnek uzun bir video. **45–90 sn** hedefle; 10–30 sn sınırı bu tarz için geçerli değil.
+   Video kısa tutulmak zorunda değil, çünkü sayaç büyüdükçe izleyici sonunu görmek ister.
+4. **Etiket:** Portekizce "BOLINHAS" yazısını kopyalama. "TOPLAR", "BALLS" veya temaya uygun bir
+   kelime kullan (yılbaşında ör. "SÜSLER", "KAR TANELERİ").
+5. **Yılbaşı döneminde:** `--tema yilbasi` kullan. Sadece renkler (altın, kırmızı, yeşil, beyaz) ve
+   hafif yağan kar değişir; minimal stil korunur. `references/yilbasi.md` dosyasındaki fikirleri bu
+   tarza uyarla. Örneğin süs topları çoğalsın, kar taneleri çoğalsın, finalde "2027" yazsın.
+6. **Kopya yok:** Örnekteki hesap adı, profil, arayüz ve "BOLINHAS" yazısı kullanılmaz. Yalnızca
+   genel tarz ve mekanik alınır.
+
+## 2. örnek: RENK YARIŞI ("hangi renk kazanır?")
+X paylaşımının ekran kaydı (6 sn'lik kesit, sessiz). Kuşbakışı bir labirent yarışı:
+- Koyu gri çerçeve içinde açık gri pist. Bir köşede **dama desenli bitiş** var. Bitişe giden üst
+  koridoru alttaki salondan **koyu bir kapı** ayırıyor.
+- Ortada dar dikey **şeritler** ve aralarında kalın duvarlar var. Şerit ağızlarında **yeşil tuğla
+  bloklar** var. Renkli **kareler** (mavi, kırmızı, sarı, yeşil) izlerini bırakarak seker, tuğlalara
+  çarpıp şeritlerden yukarı tırmanır.
+- Videoyu sürükleyen şey: "hangi renk önce bitişe ulaşacak?" merakı.
+
+Uygulama: `scripts/sim_yaris.py <cikti.mp4> --tohum <tarih> [--sure 60] [--renk 4] [--dil en|tr]
+[--baslik "..."] [--tema normal|yilbasi] [--final-yazi 2027]`.
+- Yarış ilk karede başlar (geri sayım yok; `--geri-sayim 3` ile eklenebilir). Kareler sabit hızla seker. Tuğlanın üstünde kalan **can** yazar; her
+  vuruşta can azalır, çatlak çizilir, sonunda tuğla parçalanır.
+- Kapı, `--sure` değerinin %55–75'i kadar zaman geçince 5 sn'de geri çekilir. Bitişe ilk değen
+  renk kazanır: büyük "BLUE WINS!" yazısı çıkar ve konfeti patlar. Video kazanandan 4 sn sonra biter.
+- Altta her rengin tuğla vuruş sayısı görünür.
+- Ses tamamen sentezlenir (örnek sessizdi): bip, tık, tok vuruş, çatırtı + çan, kapı tonu, arpej.
+- Düzen tohuma göre değişir: 4–6 şerit, bitiş solda veya sağda, tuğla canları, kapı zamanı. Her gün
+  farklı `--tohum` kullan. Varyasyon için `--renk` (2–5), `--dil` ve `--baslik` değerlerini değiştir.
+- `--sure 60` genelde 48–56 sn, `--sure 70` yaklaşık 65 sn verir; 45–90 sn aralığında tut.
+- Yılbaşında `--tema yilbasi --final-yazi 2027` kullan: lacivert duvarlar, hediye kutusu tuğlalar,
+  altın bitiş, kar.
+- **Kopya yok:** örnekteki hesap adı, profil, X arayüzü ve birebir labirent çizimi kullanılmaz.
+  Düzen her tohumda farklı üretilir.
+- Kalite kontrolde bu tarzın ölçütü: açık pist, okunur tuğla canları, net kazanan yazısı, ses var.
+  Siyah zemin veya ince çember şartı bu tarzda aranmaz.
+- Açıklama için öneri: izleyiciye "Which color are you rooting for? 👇" diye sor, yorumu tetikler.
+
+## 3. tür: TOP SIRALAMA (YouTube'un en iyisi)
+`scripts/sim_top_siralama.py <cikti.mp4> --tohum <tarih> [--renk 6-9] [--hiz 0.8-1.3]
+[--baslik "..."] [--tema normal|yilbasi] [--final-yazi 2027]`.
+- Koyu degrade zemin, ince cam tüpler, parlak toplar. Çözücü bulmacayı çözer; toplar kavis çizip
+  doğru tüpe düşer. Her düşüşte cam "tink", tüp tamamlanınca akor ve kıvılcım, sonda final arpeji.
+- Üstte büyük hamle sayacı var, sonda "SORTED!" ya da final yazısı çıkar.
+- Süre: `--renk 6` yaklaşık 21 sn, `--renk 7-8` yaklaşık 28 sn. 20–40 sn aralığında tut.
+- Her gün `--renk` ve `--hiz` değerini değiştir. Başlığı da değiştir: "SORT THE BALLS",
+  "CAN YOU SOLVE IT?", "SATISFYING SORT" gibi. Yılbaşında `--tema yilbasi` ile "SORT THE ORNAMENTS"
+  yazar.
+- Bu tür için 45–90 sn kuralı geçerli değildir.
