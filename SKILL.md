@@ -92,6 +92,12 @@ Günlük modda farklı olan kurallar:
   (0 kredi). Son 7 günün açıklamalarını ajan 3 ve 5'e ver ve şu kuralları uygula:
   - Bugünkü video, aynı şablonun son videosundan görünür biçimde farklı olsun: renk sayısı, halka
     sayısı, renk paleti, düzen. Bugünün tarihini `--tohum` olarak ver (ör. 20261218).
+  - **Aynı gün aynı şablon iki kez kullanılmaz.** Bugün (Europe/Istanbul) hangi şablonlar
+    paylaşıldı, açıklamalardan çıkar (ör. "color race / which color" = yarış, "rings" = halka,
+    "ball sort / tubes" = top sıralama). Slotun şablonu bugün zaten paylaşıldıysa (ör. 13:00 yanlışlıkla
+    yarış attıysa) bugün hiç paylaşılmamış başka bir şablona geç. Aynı tohum + aynı ayar birebir aynı
+    videoyu üretir; elle yeniden üretimde ya da aynı gün ikinci kez tohumu `YYYYMMDD` + slot no
+    (09→1, 13→2, 21→3) yap (ör. 202612183).
   - Açıklama ve başlık son 7 günde kullanılan kalıpları tekrarlamasın. Örneğin art arda
     "X rings, 1 ornament… before 2027" yazma. Soru, meydan okuma, sayı tahmini ve "bekle" kancası
     gibi farklı açılışlar arasında dönüşümlü kullan.
