@@ -1,4 +1,5 @@
-"""Basit ülke bayrakları: Pillow ile kare tuvale çizilir (dış görsel gerekmez, ücretsiz).
+"""Ülke bayrakları. Önce assets/bayraklar/<KOD>.png kullanılır (flag-icons setinden indirilmiş,
+MIT lisanslı, 1:1 kare); dosya yoksa bayrak Pillow ile basitçe çizilir.
 
 bayrak_ciz(kod, boyut) -> RGBA kare görsel.
 ULKELER[kod] = (boya rengi, renk grubu, İngilizce ad, Türkçe ad)
@@ -25,7 +26,18 @@ ULKELER = {
     "PT": ((200, 30, 40), "kirmizi", "PORTUGAL", "PORTEKİZ"),
     "AZ": ((40, 160, 210), "acikmavi", "AZERBAIJAN", "AZERBAYCAN"),
     "GB": ((30, 50, 120), "mavi", "UK", "İNGİLTERE"),
+    "KR": ((235, 235, 240), "beyaz", "KOREA", "KORE"),
+    "CA": ((215, 40, 40), "kirmizi", "CANADA", "KANADA"),
+    "GR": ((60, 120, 200), "acikmavi", "GREECE", "YUNANİSTAN"),
+    "CH": ((210, 25, 35), "kirmizi", "SWITZERLAND", "İSVİÇRE"),
+    "MA": ((190, 30, 45), "kirmizi", "MOROCCO", "FAS"),
+    "SA": ((0, 110, 50), "yesil", "SAUDI ARABIA", "S. ARABİSTAN"),
+    "IN": ((250, 150, 50), "turuncu", "INDIA", "HİNDİSTAN"),
+    "NO": ((190, 30, 50), "kirmizi", "NORWAY", "NORVEÇ"),
+    "DK": ((200, 16, 46), "kirmizi", "DENMARK", "DANİMARKA"),
 }
+import os as _os
+PNG_DIZIN = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "assets", "bayraklar")
 
 R_, W_, B_ = (227, 10, 23), (255, 255, 255), (0, 0, 0)
 
@@ -54,6 +66,9 @@ def _dikey(dr, s, renkler):
 
 
 def bayrak_ciz(kod, s=96):
+    yol = _os.path.join(PNG_DIZIN, f"{kod}.png")
+    if _os.path.exists(yol):
+        return Image.open(yol).convert("RGB").resize((s, s), Image.LANCZOS)
     im = Image.new("RGB", (s, s), W_)
     dr = ImageDraw.Draw(im)
     if kod == "TR":
