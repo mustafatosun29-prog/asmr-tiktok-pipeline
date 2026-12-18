@@ -9,11 +9,13 @@ gelir. Altta her rengin top sayısı çubuklarla gösterilir.
 
 Kullanım:
   sim_renk_savasi.py <cikti.mp4> [--tohum 7] [--tema normal|yilbasi] [--final-yazi 2027]
-                     [--renk 4] [--top 12] [--dil en|tr] [--max-sure 70] [--donusum 0.10] [--kartopu 1.2]
+                     [--renk 4] [--top 12] [--dil en|tr] [--bayrak] [--ulkeler TR,DE,BR,FR] [--max-sure 70] [--donusum 0.10] [--kartopu 1.2]
 Yalnızca numpy, Pillow ve ffmpeg kullanır; ücretsizdir.
 """
 import argparse, math, os, subprocess, tempfile, wave
+import sys
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageFont
 
 ap = argparse.ArgumentParser()
@@ -24,6 +26,8 @@ ap.add_argument("--final-yazi", default="")
 ap.add_argument("--renk", type=int, default=4, choices=[2, 3, 4])
 ap.add_argument("--top", type=int, default=12, help="renk başına başlangıç top sayısı")
 ap.add_argument("--dil", choices=["en", "tr"], default="en")
+ap.add_argument("--bayrak", action="store_true", help="takımlar renk yerine ülke bayrakları olur")
+ap.add_argument("--ulkeler", default="", help="bayrak modunda ülke kodları, ör. TR,DE,BR,FR (boşsa rastgele)")
 ap.add_argument("--max-sure", type=float, default=70, help="bu sürede bitmezse en çok topu olan kazanır")
 ap.add_argument("--donusum", type=float, default=0.10, help="farklı renkler çarpışınca renk değişme olasılığı (tempo)")
 ap.add_argument("--kartopu", type=float, default=1.2,
@@ -48,9 +52,20 @@ if a.tema == "yilbasi":
 else:
     PALET = [((232, 72, 85), "RED", "KIRMIZI"), ((60, 200, 120), "GREEN", "YEŞİL"),
              ((250, 200, 50), "YELLOW", "SARI"), ((70, 140, 240), "BLUE", "MAVİ")]
-sira = rng.permutation(4)[: a.renk]
-RENK = np.array([PALET[i][0] for i in sira], np.float32)
-AD = [PALET[i][1] if a.dil == "en" else PALET[i][2] for i in sira]
+if a.bayrak:
+    from bayraklar import ULKELER, ulke_sec, top_sprite
+    BR = 18
+    KODLAR = [k.strip().upper() for k in a.ulkeler.split(",") if k.strip()] or ulke_sec(rng, a.renk)
+    a.renk = len(KODLAR)
+    RENK = np.array([ULKELER[k][0] for k in KODLAR], np.float32)
+    AD = [ULKELER[k][2] if a.dil == "en" else ULKELER[k][3] for k in KODLAR]
+    SPRITE = [top_sprite(k, BR) for k in KODLAR]
+    IKON = [top_sprite(k, 22, kenar=2) for k in KODLAR]
+    BUYUK = [top_sprite(k, 70, kenar=5) for k in KODLAR]
+else:
+    sira = rng.permutation(4)[: a.renk]
+    RENK = np.array([PALET[i][0] for i in sira], np.float32)
+    AD = [PALET[i][1] if a.dil == "en" else PALET[i][2] for i in sira]
 N = a.renk
 ZEMIN = (20, 20, 24)
 BOS = np.array([36, 36, 44], np.float32)
@@ -95,7 +110,10 @@ FONT_W = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.tt
 FONT_F = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 120)
 CIZGI = np.zeros((CS, CS), bool); CIZGI[0, :] = True; CIZGI[:, 0] = True
 CIZGI = np.tile(CIZGI, (GR, GC))
-BASLIK = "WHICH COLOR SURVIVES?" if a.dil == "en" else "HANGİ RENK KALIR?"
+if a.bayrak:
+    BASLIK = "WHICH COUNTRY WINS?" if a.dil == "en" else "HANGİ ÜLKE KAZANIR?"
+else:
+    BASLIK = "WHICH COLOR SURVIVES?" if a.dil == "en" else "HANGİ RENK KALIR?"
 kar = rng.uniform([0, 0], [W, H], size=(70, 2)) if a.tema == "yilbasi" else None
 TABLO = np.vstack([RENK * 0.62 + BOS * 0.38, BOS[None]]).astype(np.uint8)   # boyalı kareler soluk
 
@@ -204,6 +222,9 @@ while f < son_f:
             dr.ellipse([GX + x - rr, GY + y - rr, GX + x + rr, GY + y + rr],
                        outline=tuple(int(v) for v in RENK[k]), width=max(1, int(5 * (1 - u))))
     for (x, y), k in zip(P, K):
+        if a.bayrak:
+            img.paste(SPRITE[k], (int(GX + x - BR), int(GY + y - BR)), SPRITE[k])
+            continue
         c = tuple(int(v) for v in RENK[k])
         dr.ellipse([GX + x - BR, GY + y - BR, GX + x + BR, GY + y + BR], fill=c, outline=(255, 255, 255), width=3)
     # top sayısı çubukları
@@ -213,8 +234,13 @@ while f < son_f:
     for i in range(N):
         yi = y0 + i * 74
         c = tuple(int(v) for v in RENK[i])
-        dr.text((GX, yi), AD[i], font=FONT_K, fill=c, anchor="lm")
-        bx0, bx1 = GX + 200, GX + GW - 150
+        if a.bayrak:
+            img.paste(IKON[i], (GX, yi - 22), IKON[i])
+            dr.text((GX + 56, yi), AD[i], font=FONT_K, fill=(235, 235, 240), anchor="lm")
+            bx0, bx1 = GX + 300, GX + GW - 150
+        else:
+            dr.text((GX, yi), AD[i], font=FONT_K, fill=c, anchor="lm")
+            bx0, bx1 = GX + 200, GX + GW - 150
         dr.rounded_rectangle([bx0, yi - 16, bx1, yi + 16], 10, fill=(44, 44, 52))
         if sayim[i] > 0:
             dr.rounded_rectangle([bx0, yi - 16, bx0 + max(22, (bx1 - bx0) * sayim[i] / toplam), yi + 16], 10, fill=c)
@@ -224,20 +250,25 @@ while f < son_f:
     if kazanan is not None and t >= bitti_t + 0.5:
         u = min(1.0, (t - bitti_t - 0.5) / 0.4)
         ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
-        od.rounded_rectangle([110, 640, W - 110, 1000], 36, fill=(28, 28, 34, int(235 * u)))
+        dy = 60 if a.bayrak else 0          # bayrak modunda panelin üstüne büyük bayrak gelir
+        od.rounded_rectangle([110, 640 - (130 if a.bayrak else 0), W - 110, 1000 + dy], 36, fill=(28, 28, 34, int(235 * u)))
+        if a.bayrak:
+            bb = BUYUK[kazanan].copy()
+            bb.putalpha(bb.getchannel("A").point(lambda v: int(v * u)))
+            ov.alpha_composite(bb, (int(W / 2 - 70), 535))
         yazi = f"{AD[kazanan]} WINS!" if a.dil == "en" else f"{AD[kazanan]} KAZANDI!"
         c = tuple(int(v) for v in RENK[kazanan])
-        od.text((W / 2, 740), yazi, font=FONT_W if len(yazi) <= 11 else FONT_B, fill=c + (int(255 * u),),
+        od.text((W / 2, 740 + dy), yazi, font=FONT_W if len(yazi) <= 11 else FONT_B, fill=c + (int(255 * u),),
                 anchor="mm", stroke_width=5, stroke_fill=(0, 0, 0, int(255 * u)))
         for i in range(3):
             if t >= bitti_t + 0.9 + 0.3 * i:
-                cx, cy = W / 2 + (i - 1) * 110, 900
+                cx, cy = W / 2 + (i - 1) * 110, 900 + dy
                 nok = [(cx + (42 if j % 2 == 0 else 18) * math.cos(-math.pi / 2 + j * math.pi / 5),
                         cy + (42 if j % 2 == 0 else 18) * math.sin(-math.pi / 2 + j * math.pi / 5)) for j in range(10)]
                 od.polygon(nok, fill=(255, 205, 40, int(255 * u)))
         if a.final_yazi and t >= bitti_t + 1.8:
             u2 = min(1.0, (t - bitti_t - 1.8) / 0.5)
-            od.text((W / 2, 1180), a.final_yazi, font=FONT_F, fill=(255, 215, 90, int(255 * u2)),
+            od.text((W / 2, 1200 + dy), a.final_yazi, font=FONT_F, fill=(255, 215, 90, int(255 * u2)),
                     anchor="mm", stroke_width=6, stroke_fill=(0, 0, 0, int(255 * u2)))
         img = Image.alpha_composite(img.convert("RGBA"), ov).convert("RGB")
     ff.stdin.write(img.tobytes())
