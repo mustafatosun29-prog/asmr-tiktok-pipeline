@@ -11,6 +11,8 @@ halkalar kırılır, toplar çoğalır, sayaç artar ve finalde toplar serbest k
 `scripts/sim_yaris.py`: **renk yarışı** (2. örnek; oyun slotunun varsayılanı). Kareler tuğla kırıp şeritlerden
 geçer, kapı açılınca bitişe ilk değen kazanır (bkz. `ornek-stil.md`).
 
+`scripts/sim_tugla.py`: **tuğla kırma** (3. örnek; akşam slotunda 3 günde bir). Labirent, otomatik raket, güçlendirmeler, çoğalan toplar, YOU WIN finali.
+
 `scripts/sim_cogalan.py`: aynı minimal tarzda, yaya değince bölünen toplar (çeşitlilik için).
 
 `scripts/sim_bounce.py <cikti.mp4> --sure 12 --tohum <sayı>`: Çember içinde zıplayan top. Top her

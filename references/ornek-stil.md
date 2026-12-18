@@ -28,8 +28,21 @@ Kullanıcı deneme videolarını gördü ve mekanik olarak **iç içe dönen hal
 ## Slotlara göre şablon (rotasyon)
 - **sabah (09:00): İÇ İÇE HALKALAR**, enerjik, `scripts/sim_halkalar.py` (`--sakin` yok).
 - **oyun (13:00): TOP SIRALAMA**, `scripts/sim_top_siralama.py` (aşağıda).
-- **klasik (21:00):** tek günlerde İÇ İÇE HALKALAR (`--sakin`, sabahkinden farklı: halka sayısı,
-  renkler, boşluk), çift günlerde RENK YARIŞI (`scripts/sim_yaris.py`).
+- **klasik (21:00):** ayın günü % 3 → 1: İÇ İÇE HALKALAR (`--sakin`, sabahkinden farklı: halka sayısı,
+  renkler, boşluk); 2: RENK YARIŞI (`scripts/sim_yaris.py`); 0: TUĞLA KIRMA (`scripts/sim_tugla.py`, aşağıda).
+
+## Tuğla kırma (3. örnek, kullanıcı 18 Aralık'ta onayladı)
+- Kullanıcının örneği: piksel tuğla duvarın içinde kıvrılan çelik çerçeveli bir labirent, altta otomatik
+  raket, sarı tuğlalardan düşen "+3", "x3" ve raketi genişleten "<->" kapsülleri, yüzlerce topa
+  çoğalan toplar, sonda "YOU WIN!" ve 3 yıldız. Yazı yok, yalnızca ses ve hareket.
+- Şablon: `scripts/sim_tugla.py <cikti.mp4> --tohum <tarih> [--tema yilbasi] [--final-yazi 2027]
+  [--max-sure 75] [--artis 4] [--guc 44] [--sans 0.05]`. Labirent her tohumda farklıdır.
+- Tempo: kullanıcı "biraz daha yavaş" istedi. Varsayılan `--artis 4` ile video 30–36 sn sürer; bunu
+  değiştirme (3 ile 5 arasında oynatılabilir). Bu tür için 45–90 sn kuralı geçerli değildir.
+- Açılışta 3 top doğrudan labirentin ilk koridorunda başlar; son %2 tuğla ~1 sn içinde sırayla patlar.
+- QC: ilk 5 sn'de toplar koridorda ilerliyor mu, ortada 3 sn'den uzun "boş" an var mı, final ekranı
+  tam mı (YOU WIN + 3 yıldız + final yazısı) kontrol et.
+- Açıklama fikri: "Kaç topla bitecek? Tahmin et", "Labirent mi kazanır top mu?" gibi; son 7 günü tekrarlama.
 
 ## Veriye göre öncelik (17 Aralık 2026 analizi)
 - YouTube: top sıralama videoları ortalama ~1.900 izlenme ve %86–127 izlenme oranı aldı; en iyisi

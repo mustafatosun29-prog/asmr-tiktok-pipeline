@@ -26,7 +26,7 @@ ap.add_argument("--final-yazi", default="")
 ap.add_argument("--max-sure", type=float, default=85)
 ap.add_argument("--max-top", type=int, default=700)
 ap.add_argument("--guc", type=int, default=44, help="güçlendirme tuğlası sayısı")
-ap.add_argument("--artis", type=float, default=7.0, help="top tavanının saniyedeki artışı (tempo)")
+ap.add_argument("--artis", type=float, default=4.0, help="top tavanının saniyedeki artışı (tempo)")
 ap.add_argument("--sans", type=float, default=0.05, help="sıradan tuğladan güçlendirme düşme olasılığı")
 a = ap.parse_args()
 rng = np.random.default_rng(a.tohum)
@@ -39,7 +39,7 @@ GB = GY + GR * CS                         # ızgaranın alt kenarı (1070)
 PY = 1560                                 # raket yüksekliği
 KAYIP_Y = 1720
 BR = 6                                    # top yarıçapı
-HIZ = 900.0                               # top hızı px/sn
+HIZ = 720.0                               # top hızı px/sn
 SUB = 4
 DT = 1 / FPS / SUB
 

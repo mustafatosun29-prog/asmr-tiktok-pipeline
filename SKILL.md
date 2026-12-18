@@ -64,7 +64,7 @@ Her görev **1 video** üretir:
 |------|---------------------|--------|
 | `sabah` | 09:00 | **İç içe halkalar**, enerjik (`--sakin` yok), `scripts/sim_halkalar.py`. TikTok'ta en çok izlenen tür |
 | `oyun` | 13:00 | **Top sıralama**, `scripts/sim_top_siralama.py`. YouTube'da en çok izlenen tür |
-| `klasik` | 21:00 | Gün aşırı: tek günlerde **halkalar** sakin ve farklı varyasyonla (`--sakin`), çift günlerde **renk yarışı** (`scripts/sim_yaris.py`) |
+| `klasik` | 21:00 | 3'lü dönüş, ayın günü 3'e bölünür: kalan 1 → **halkalar** sakin ve farklı varyasyonla (`--sakin`), kalan 2 → **renk yarışı** (`scripts/sim_yaris.py`), kalan 0 → **tuğla kırma** (`scripts/sim_tugla.py`) |
 
 **Sezonluk tema:** 15 Aralık – 1 Ocak arasında bütün slotlar **yılbaşı temalı** olur
 (`references/yilbasi.md`). Slotun şablonu değişmez; yalnızca `--tema yilbasi` ve `--final-yazi 2027` eklenir. Ajan 1, 2, 3 ve 5'e bu dosyayı okumalarını söyle.
@@ -94,7 +94,7 @@ Günlük modda farklı olan kurallar:
     sayısı, renk paleti, düzen. Bugünün tarihini `--tohum` olarak ver (ör. 20261218).
   - **Aynı gün aynı şablon iki kez kullanılmaz.** Bugün (Europe/Istanbul) hangi şablonlar
     paylaşıldı, açıklamalardan çıkar (ör. "color race / which color" = yarış, "rings" = halka,
-    "ball sort / tubes" = top sıralama). Slotun şablonu bugün zaten paylaşıldıysa (ör. 13:00 yanlışlıkla
+    "ball sort / tubes" = top sıralama, "brick breaker / bricks" = tuğla kırma). Slotun şablonu bugün zaten paylaşıldıysa (ör. 13:00 yanlışlıkla
     yarış attıysa) bugün hiç paylaşılmamış başka bir şablona geç. Aynı tohum + aynı ayar birebir aynı
     videoyu üretir; elle yeniden üretimde ya da aynı gün ikinci kez tohumu `YYYYMMDD` + slot no
     (09→1, 13→2, 21→3) yap (ör. 202612183).
