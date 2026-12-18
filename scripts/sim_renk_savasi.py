@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""Renk savaşı: "hangi renk hayatta kalır?" videosu (kendi kendine oynar).
+
+Kare bir arenada 2-4 renkten toplar seker. Farklı renkten iki top çarpışınca biri diğerinin rengine
+döner; kalabalık takımın kazanma şansı daha yüksektir (kartopu etkisi), bu yüzden savaş gittikçe
+hızlanır ve renkler tek tek elenir ("OUT"). Toplar geçtikleri kareleri kendi rengine boyar, böylece
+arka planda canlı bir bölge haritası oluşur. Tek renk kalınca "RED WINS!", yıldızlar ve final yazısı
+gelir. Altta her rengin top sayısı çubuklarla gösterilir.
+
+Kullanım:
+  sim_renk_savasi.py <cikti.mp4> [--tohum 7] [--tema normal|yilbasi] [--final-yazi 2027]
+                     [--renk 4] [--top 12] [--dil en|tr] [--max-sure 70] [--donusum 0.10] [--kartopu 1.2]
+Yalnızca numpy, Pillow ve ffmpeg kullanır; ücretsizdir.
+"""
+import argparse, math, os, subprocess, tempfile, wave
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ap = argparse.ArgumentParser()
+ap.add_argument("out")
+ap.add_argument("--tohum", type=int, default=7)
+ap.add_argument("--tema", choices=["normal", "yilbasi"], default="normal")
+ap.add_argument("--final-yazi", default="")
+ap.add_argument("--renk", type=int, default=4, choices=[2, 3, 4])
+ap.add_argument("--top", type=int, default=12, help="renk başına başlangıç top sayısı")
+ap.add_argument("--dil", choices=["en", "tr"], default="en")
+ap.add_argument("--max-sure", type=float, default=70, help="bu sürede bitmezse en çok topu olan kazanır")
+ap.add_argument("--donusum", type=float, default=0.10, help="farklı renkler çarpışınca renk değişme olasılığı (tempo)")
+ap.add_argument("--kartopu", type=float, default=1.2,
+                help="çarpışmada kalabalık takımın üstünlüğü (1 = yazı tura, büyüdükçe savaş hızlanır)")
+a = ap.parse_args()
+rng = np.random.default_rng(a.tohum)
+
+W, H, FPS = 1080, 1920, 30
+CS = 20
+GC = GR = 50
+GX, GY = (W - GC * CS) // 2, 380
+GW = GH = GC * CS
+BR = 15
+HIZ = 520.0
+SUB = 3
+DT = 1 / FPS / SUB
+FINAL = 3.8
+
+if a.tema == "yilbasi":
+    PALET = [((214, 48, 58), "RED", "KIRMIZI"), ((40, 160, 90), "GREEN", "YEŞİL"),
+             ((235, 185, 40), "GOLD", "ALTIN"), ((70, 150, 230), "ICE", "BUZ")]
+else:
+    PALET = [((232, 72, 85), "RED", "KIRMIZI"), ((60, 200, 120), "GREEN", "YEŞİL"),
+             ((250, 200, 50), "YELLOW", "SARI"), ((70, 140, 240), "BLUE", "MAVİ")]
+sira = rng.permutation(4)[: a.renk]
+RENK = np.array([PALET[i][0] for i in sira], np.float32)
+AD = [PALET[i][1] if a.dil == "en" else PALET[i][2] for i in sira]
+N = a.renk
+ZEMIN = (20, 20, 24)
+BOS = np.array([36, 36, 44], np.float32)
+
+# ---- başlangıç: her renk kendi köşesinde
+merkez = [(0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75)]
+if N == 2:
+    merkez = [(0.25, 0.5), (0.75, 0.5)]
+elif N == 3:
+    merkez = [(0.5, 0.22), (0.24, 0.75), (0.76, 0.75)]
+P, V, K = [], [], []
+for k in range(N):
+    cx, cy = merkez[k]
+    for _ in range(a.top):
+        for _deneme in range(200):
+            p = np.array([cx * GW, cy * GH]) + rng.normal(0, 90, 2)
+            p = np.clip(p, BR + 2, GW - BR - 2)
+            if all(np.hypot(*(p - q)) > 2 * BR + 2 for q in P):
+                break
+        aci = rng.uniform(0, 2 * math.pi)
+        P.append(p); V.append([HIZ * math.cos(aci), HIZ * math.sin(aci)]); K.append(k)
+P = np.array(P, float); V = np.array(V, float); K = np.array(K, int)
+
+# boya alanı: -1 boş; başta her rengin köşesi hafifçe boyalı
+boya = -np.ones((GR, GC), int)
+yy, xx = np.mgrid[0:GR, 0:GC]
+for k in range(N):
+    cx, cy = merkez[k]
+    m = np.hypot(xx - cx * GC, yy - cy * GR) < 7
+    boya[m] = k
+
+olay = []
+donusum = []          # (t, x, y, yeni renk): halka efekti
+elenme = {}           # renk -> elendiği an
+bitti_t = None
+kazanan = None
+
+FONT_B = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 64)
+FONT_M = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 40)
+FONT_K = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
+FONT_W = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 92)
+FONT_F = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 120)
+CIZGI = np.zeros((CS, CS), bool); CIZGI[0, :] = True; CIZGI[:, 0] = True
+CIZGI = np.tile(CIZGI, (GR, GC))
+BASLIK = "WHICH COLOR SURVIVES?" if a.dil == "en" else "HANGİ RENK KALIR?"
+kar = rng.uniform([0, 0], [W, H], size=(70, 2)) if a.tema == "yilbasi" else None
+TABLO = np.vstack([RENK * 0.62 + BOS * 0.38, BOS[None]]).astype(np.uint8)   # boyalı kareler soluk
+
+tmp = tempfile.mkdtemp()
+vpath = os.path.join(tmp, "v.mp4")
+ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                       "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
+                       "-pix_fmt", "yuv420p", "-crf", "20", vpath], stdin=subprocess.PIPE)
+
+
+def fizik(t):
+    global P, V
+    P += V * DT
+    # duvarlar
+    for ax, lim in ((0, GW), (1, GH)):
+        alt = P[:, ax] < BR; ust = P[:, ax] > lim - BR
+        if alt.any() or ust.any():
+            V[alt, ax] = np.abs(V[alt, ax]); V[ust, ax] = -np.abs(V[ust, ax])
+            P[:, ax] = np.clip(P[:, ax], BR, lim - BR)
+            if alt.any() or ust.any():
+                olay.append((t, "duvar", 0))
+    # top-top çarpışmaları
+    d = P[:, None, :] - P[None, :, :]
+    uz = np.hypot(d[..., 0], d[..., 1])
+    i_, j_ = np.nonzero(np.triu(uz < 2 * BR, 1))
+    sayim = np.bincount(K, minlength=N).astype(float)
+    for i, j in zip(i_.tolist(), j_.tolist()):
+        n = P[i] - P[j]; L = math.hypot(*n)
+        if L < 1e-6:
+            continue
+        n /= L
+        rv = np.dot(V[i] - V[j], n)
+        if rv >= 0:
+            continue
+        V[i] -= rv * n; V[j] += rv * n          # eşit kütleli esnek çarpışma
+        ort = (P[i] + P[j]) / 2
+        P[i] = ort + n * BR * 1.01; P[j] = ort - n * BR * 1.01
+        if K[i] != K[j] and rng.random() < a.donusum:
+            wi, wj = sayim[K[i]] ** a.kartopu, sayim[K[j]] ** a.kartopu
+            if rng.random() < wi / (wi + wj):
+                kaz, kay = i, j
+            else:
+                kaz, kay = j, i
+            sayim[K[kay]] -= 1; sayim[K[kaz]] += 1
+            K[kay] = K[kaz]
+            donusum.append((t, P[kay][0], P[kay][1], int(K[kaz])))
+            olay.append((t, "donus", int(K[kaz])))
+        else:
+            olay.append((t, "tik", 0))  # aynı renk ya da değişmeyen çarpışma
+    # hız sabit kalsın
+    sp = np.hypot(V[:, 0], V[:, 1])[:, None]
+    V *= HIZ / np.maximum(sp, 1e-6)
+    # geçtiği kareyi boya
+    c = np.clip((P[:, 0] // CS).astype(int), 0, GC - 1)
+    r = np.clip((P[:, 1] // CS).astype(int), 0, GR - 1)
+    boya[r, c] = K
+
+
+NF_MAX = int((a.max_sure + FINAL) * FPS)
+son_f = NF_MAX
+f = 0
+while f < son_f:
+    t = f / FPS
+    if bitti_t is None:
+        for s in range(SUB):
+            fizik(t + s * DT)
+        sayim = np.bincount(K, minlength=N)
+        for k in range(N):
+            if sayim[k] == 0 and k not in elenme:
+                elenme[k] = t; olay.append((t, "elen", k))
+        canli = [k for k in range(N) if sayim[k] > 0]
+        if len(canli) == 1 or t >= a.max_sure:
+            bitti_t = t
+            kazanan = int(np.argmax(sayim))
+            son_f = f + int(FINAL * FPS)
+            olay.append((t + 0.5, "kazan", kazanan))
+            olay.append((t + 1.8, "akor", 0))
+    else:
+        # final: toplar sakinleşerek dolaşmaya devam etsin
+        P += V * (1 / FPS) * max(0.15, 1 - (t - bitti_t))
+        for ax, lim in ((0, GW), (1, GH)):
+            alt = P[:, ax] < BR; ust = P[:, ax] > lim - BR
+            V[alt, ax] = np.abs(V[alt, ax]); V[ust, ax] = -np.abs(V[ust, ax])
+            P[:, ax] = np.clip(P[:, ax], BR, lim - BR)
+
+    # ---- kare
+    bl = TABLO[boya]                              # -1 -> son satır (boş)
+    bl = np.repeat(np.repeat(bl, CS, 0), CS, 1)
+    bl[CIZGI] = (bl[CIZGI] * 0.8).astype(np.uint8)
+    kare = np.empty((H, W, 3), np.uint8); kare[:] = ZEMIN
+    kare[GY:GY + GH, GX:GX + GW] = bl
+    img = Image.fromarray(kare)
+    dr = ImageDraw.Draw(img)
+    if kar is not None:
+        kar[:, 1] = (kar[:, 1] + 1.2) % H
+        for x, y in kar:
+            if not (GY - 10 <= y < GY + GH + 10 and GX - 10 <= x < GX + GW + 10):
+                dr.ellipse([x - 2.5, y - 2.5, x + 2.5, y + 2.5], fill=(80, 82, 96))
+    dr.rounded_rectangle([GX - 8, GY - 8, GX + GW + 8, GY + GH + 8], 14, outline=(235, 235, 240), width=5)
+    dr.text((W / 2, 250), BASLIK, font=FONT_B, fill=(255, 255, 255), anchor="mm",
+            stroke_width=4, stroke_fill=(0, 0, 0))
+    for (t0, x, y, k) in donusum[-60:]:
+        u = (t - t0) / 0.5
+        if 0 <= u < 1:
+            rr = BR + 34 * u
+            dr.ellipse([GX + x - rr, GY + y - rr, GX + x + rr, GY + y + rr],
+                       outline=tuple(int(v) for v in RENK[k]), width=max(1, int(5 * (1 - u))))
+    for (x, y), k in zip(P, K):
+        c = tuple(int(v) for v in RENK[k])
+        dr.ellipse([GX + x - BR, GY + y - BR, GX + x + BR, GY + y + BR], fill=c, outline=(255, 255, 255), width=3)
+    # top sayısı çubukları
+    sayim = np.bincount(K, minlength=N)
+    toplam = len(K)
+    y0 = GY + GH + 75
+    for i in range(N):
+        yi = y0 + i * 74
+        c = tuple(int(v) for v in RENK[i])
+        dr.text((GX, yi), AD[i], font=FONT_K, fill=c, anchor="lm")
+        bx0, bx1 = GX + 200, GX + GW - 150
+        dr.rounded_rectangle([bx0, yi - 16, bx1, yi + 16], 10, fill=(44, 44, 52))
+        if sayim[i] > 0:
+            dr.rounded_rectangle([bx0, yi - 16, bx0 + max(22, (bx1 - bx0) * sayim[i] / toplam), yi + 16], 10, fill=c)
+            dr.text((GX + GW, yi), f"{sayim[i]}", font=FONT_K, fill=(235, 235, 240), anchor="rm")
+        else:
+            dr.text((GX + GW, yi), "OUT" if a.dil == "en" else "ELENDİ", font=FONT_K, fill=(255, 90, 90), anchor="rm")
+    if kazanan is not None and t >= bitti_t + 0.5:
+        u = min(1.0, (t - bitti_t - 0.5) / 0.4)
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
+        od.rounded_rectangle([110, 640, W - 110, 1000], 36, fill=(28, 28, 34, int(235 * u)))
+        yazi = f"{AD[kazanan]} WINS!" if a.dil == "en" else f"{AD[kazanan]} KAZANDI!"
+        c = tuple(int(v) for v in RENK[kazanan])
+        od.text((W / 2, 740), yazi, font=FONT_W if len(yazi) <= 11 else FONT_B, fill=c + (int(255 * u),),
+                anchor="mm", stroke_width=5, stroke_fill=(0, 0, 0, int(255 * u)))
+        for i in range(3):
+            if t >= bitti_t + 0.9 + 0.3 * i:
+                cx, cy = W / 2 + (i - 1) * 110, 900
+                nok = [(cx + (42 if j % 2 == 0 else 18) * math.cos(-math.pi / 2 + j * math.pi / 5),
+                        cy + (42 if j % 2 == 0 else 18) * math.sin(-math.pi / 2 + j * math.pi / 5)) for j in range(10)]
+                od.polygon(nok, fill=(255, 205, 40, int(255 * u)))
+        if a.final_yazi and t >= bitti_t + 1.8:
+            u2 = min(1.0, (t - bitti_t - 1.8) / 0.5)
+            od.text((W / 2, 1180), a.final_yazi, font=FONT_F, fill=(255, 215, 90, int(255 * u2)),
+                    anchor="mm", stroke_width=6, stroke_fill=(0, 0, 0, int(255 * u2)))
+        img = Image.alpha_composite(img.convert("RGBA"), ov).convert("RGB")
+    ff.stdin.write(img.tobytes())
+    f += 1
+ff.stdin.close(); ff.wait()
+SURE = f / FPS
+
+# ---- ses
+SR = 48000
+audio = np.zeros(int(SURE * SR) + 3 * SR)
+def ekle(t0, sig):
+    i0 = int(t0 * SR)
+    if i0 >= len(audio):
+        return
+    n = min(len(sig), len(audio) - i0)
+    audio[i0:i0 + n] += sig[:n]
+
+NOTA = [0, 4, 7, 9]
+kova = {}
+for ts, tr, k in olay:
+    if tr in ("donus", "tik", "duvar"):
+        kv = int(ts * 100)
+        if kova.get(kv, 0) >= 2:
+            continue
+        kova[kv] = kova.get(kv, 0) + 1
+    if tr == "donus":
+        fr = 659.25 * 2 ** ((NOTA[k] + 12 * int(rng.integers(0, 2))) / 12)
+        n = int(0.12 * SR); tt = np.arange(n) / SR
+        ekle(ts, 0.28 * (np.sin(2 * np.pi * fr * tt) + 0.3 * np.sin(4 * np.pi * fr * tt)) * np.exp(-tt * 35))
+    elif tr == "tik":
+        n = int(0.03 * SR); tt = np.arange(n) / SR
+        ekle(ts, 0.10 * np.sin(2 * np.pi * 420 * tt) * np.exp(-tt * 120))
+    elif tr == "duvar":
+        n = int(0.025 * SR); tt = np.arange(n) / SR
+        ekle(ts, 0.06 * np.sin(2 * np.pi * 260 * tt) * np.exp(-tt * 140))
+    elif tr == "elen":
+        for j, nota in enumerate([12, 7, 0]):
+            fr = 392 * 2 ** (nota / 12); n = int(0.35 * SR); tt = np.arange(n) / SR
+            ekle(ts + 0.09 * j, 0.28 * np.sin(2 * np.pi * fr * tt) * np.exp(-tt * 7))
+    elif tr == "kazan":
+        for j, nota in enumerate([0, 4, 7, 12, 16, 19, 24]):
+            fr = 523.25 * 2 ** (nota / 12); n = int(0.9 * SR); tt = np.arange(n) / SR
+            ekle(ts + 0.12 * j, 0.32 * np.sin(2 * np.pi * fr * tt) * np.exp(-tt * 3.5))
+    elif tr == "akor":
+        n = int(2.2 * SR); tt = np.arange(n) / SR
+        zarf = np.minimum(1, tt / 0.05) * np.exp(-tt * 1.4)
+        for nota in (0, 4, 7, 12):
+            fr = 523.25 * 2 ** (nota / 12)
+            ekle(ts, 0.12 * np.sin(2 * np.pi * fr * tt) * zarf)
+audio = audio[: int(SURE * SR)]
+audio = np.tanh(audio / max(1e-9, np.percentile(np.abs(audio), 99.9)))
+pcm = (np.repeat(audio[:, None], 2, axis=1) * 0.8 * 32767).astype(np.int16)
+wpath = os.path.join(tmp, "a.wav")
+with wave.open(wpath, "wb") as w:
+    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", vpath, "-i", wpath, "-c:v", "copy",
+                "-af", "lowpass=f=14000,aresample=192000,alimiter=limit=0.5:level=false,aresample=48000",
+                "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", a.out], check=True)
+print(f"Hazır: {a.out}  (süre: {SURE:.1f} sn, bitiş: {bitti_t:.1f} sn, kazanan: {AD[kazanan]}, "
+      f"elenme: {', '.join(f'{AD[k]} {v:.1f}s' for k, v in sorted(elenme.items(), key=lambda x: x[1]))})")
