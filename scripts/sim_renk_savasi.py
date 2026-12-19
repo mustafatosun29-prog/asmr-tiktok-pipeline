@@ -24,12 +24,15 @@ ap.add_argument("--tohum", type=int, default=7)
 ap.add_argument("--tema", choices=["normal", "yilbasi"], default="normal")
 ap.add_argument("--final-yazi", default="")
 ap.add_argument("--renk", type=int, default=4, choices=[2, 3, 4])
-ap.add_argument("--top", type=int, default=12, help="renk başına başlangıç top sayısı")
+ap.add_argument("--top", type=int, default=3, help="renk başına başlangıç top sayısı")
+ap.add_argument("--hiz", type=float, default=380, help="top hızı (px/sn)")
+ap.add_argument("--duvar-sans", type=float, default=0.3, help="duvara çarpan topun +1 top doğurma olasılığı")
+ap.add_argument("--max-toplam", type=int, default=64, help="arenadaki en fazla top")
 ap.add_argument("--dil", choices=["en", "tr"], default="en")
 ap.add_argument("--bayrak", action="store_true", help="takımlar renk yerine ülke bayrakları olur")
 ap.add_argument("--ulkeler", default="", help="bayrak modunda ülke kodları, ör. TR,DE,BR,FR (boşsa rastgele)")
 ap.add_argument("--max-sure", type=float, default=70, help="bu sürede bitmezse en çok topu olan kazanır")
-ap.add_argument("--donusum", type=float, default=0.10, help="farklı renkler çarpışınca renk değişme olasılığı (tempo)")
+ap.add_argument("--donusum", type=float, default=0.05, help="farklı renkler çarpışınca renk değişme olasılığı (tempo)")
 ap.add_argument("--kartopu", type=float, default=1.2,
                 help="çarpışmada kalabalık takımın üstünlüğü (1 = yazı tura, büyüdükçe savaş hızlanır)")
 a = ap.parse_args()
@@ -41,7 +44,7 @@ GC = GR = 50
 GX, GY = (W - GC * CS) // 2, 380
 GW = GH = GC * CS
 BR = 15
-HIZ = 520.0
+HIZ = a.hiz
 SUB = 3
 DT = 1 / FPS / SUB
 FINAL = 3.8
@@ -98,6 +101,7 @@ for k in range(N):
     boya[m] = k
 
 olay = []
+dogum = []            # (t, x, y, renk): duvardan doğan +1 top
 donusum = []          # (t, x, y, yeni renk): halka efekti
 elenme = {}           # renk -> elendiği an
 bitti_t = None
@@ -125,16 +129,25 @@ ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "
 
 
 def fizik(t):
-    global P, V
+    global P, V, K
     P += V * DT
-    # duvarlar
+    # duvarlar: çarpan top duvar-sans olasılıkla +1 top doğurur (aynı takım)
     for ax, lim in ((0, GW), (1, GH)):
         alt = P[:, ax] < BR; ust = P[:, ax] > lim - BR
         if alt.any() or ust.any():
             V[alt, ax] = np.abs(V[alt, ax]); V[ust, ax] = -np.abs(V[ust, ax])
             P[:, ax] = np.clip(P[:, ax], BR, lim - BR)
-            if alt.any() or ust.any():
-                olay.append((t, "duvar", 0))
+            olay.append((t, "duvar", 0))
+            for i in np.nonzero(alt | ust)[0].tolist():
+                if len(K) < a.max_toplam and rng.random() < a.duvar_sans:
+                    rot = rng.choice([-1, 1]) * rng.uniform(0.35, 0.7)
+                    cs_, sn_ = math.cos(rot), math.sin(rot)
+                    v2 = np.array([V[i, 0] * cs_ - V[i, 1] * sn_, V[i, 0] * sn_ + V[i, 1] * cs_])
+                    p2 = P[i] + v2 / HIZ * (2 * BR + 2)
+                    p2 = np.clip(p2, BR, [GW - BR, GH - BR])
+                    P = np.vstack([P, p2]); V = np.vstack([V, v2]); K = np.append(K, K[i])
+                    dogum.append((t, p2[0], p2[1], int(K[i])))
+                    olay.append((t, "dogum", int(K[i])))
     # top-top çarpışmaları
     d = P[:, None, :] - P[None, :, :]
     uz = np.hypot(d[..., 0], d[..., 1])
@@ -151,7 +164,8 @@ def fizik(t):
         V[i] -= rv * n; V[j] += rv * n          # eşit kütleli esnek çarpışma
         ort = (P[i] + P[j]) / 2
         P[i] = ort + n * BR * 1.01; P[j] = ort - n * BR * 1.01
-        if K[i] != K[j] and rng.random() < a.donusum:
+        p_don = a.donusum if sayim.max() < 0.88 * len(K) else 0.18  # tek taraflı kuyrukta hızlan
+        if K[i] != K[j] and rng.random() < p_don:
             wi, wj = sayim[K[i]] ** a.kartopu, sayim[K[j]] ** a.kartopu
             if rng.random() < wi / (wi + wj):
                 kaz, kay = i, j
@@ -215,6 +229,11 @@ while f < son_f:
     dr.rounded_rectangle([GX - 8, GY - 8, GX + GW + 8, GY + GH + 8], 14, outline=(235, 235, 240), width=5)
     dr.text((W / 2, 250), BASLIK, font=FONT_B, fill=(255, 255, 255), anchor="mm",
             stroke_width=4, stroke_fill=(0, 0, 0))
+    for (t0, x, y, k) in dogum[-40:]:
+        u = (t - t0) / 0.6
+        if 0 <= u < 1:
+            dr.text((GX + x, max(GY + 22, GY + y - BR - 10 - 30 * u)), "+1", font=FONT_K, anchor="mm",
+                    fill=(255, 255, 255), stroke_width=3, stroke_fill=(0, 0, 0))
     for (t0, x, y, k) in donusum[-60:]:
         u = (t - t0) / 0.5
         if 0 <= u < 1:
@@ -289,7 +308,7 @@ def ekle(t0, sig):
 NOTA = [0, 4, 7, 9]
 kova = {}
 for ts, tr, k in olay:
-    if tr in ("donus", "tik", "duvar"):
+    if tr in ("donus", "tik", "duvar", "dogum"):
         kv = int(ts * 100)
         if kova.get(kv, 0) >= 2:
             continue
@@ -301,6 +320,10 @@ for ts, tr, k in olay:
     elif tr == "tik":
         n = int(0.03 * SR); tt = np.arange(n) / SR
         ekle(ts, 0.10 * np.sin(2 * np.pi * 420 * tt) * np.exp(-tt * 120))
+    elif tr == "dogum":
+        fr = 880 * 2 ** ((NOTA[k] + 12) / 12)
+        n = int(0.08 * SR); tt = np.arange(n) / SR
+        ekle(ts, 0.18 * np.sin(2 * np.pi * fr * tt) * np.exp(-tt * 40))
     elif tr == "duvar":
         n = int(0.025 * SR); tt = np.arange(n) / SR
         ekle(ts, 0.06 * np.sin(2 * np.pi * 260 * tt) * np.exp(-tt * 140))
