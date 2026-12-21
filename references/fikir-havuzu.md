@@ -14,7 +14,8 @@ Belirli bir oyunun ya da kanalın birebir kopyası yapılmaz.
 | github.com/maybe-raven/multiply-or-release | MIT / Apache-2.0 | 2026-12-21 |
 | github.com/StanislavPetrovV/Python-Galton-Board- | MIT | 2026-12-21 |
 
-Haftalık ajan yeni kaynakları bu tabloya ekler, durumu "yapıldı" olan fikirleri işaretler.
+Haftalık ajan yeni kaynakları bu tabloya ekler, depolardaki örnek videoları (ör. docs/*.mp4) ffmpeg ile kareye
+böler ve inceler (kod çalıştırmaz),, durumu "yapıldı" olan fikirleri işaretler.
 
 ## Fikirler
 

@@ -80,6 +80,10 @@ Böylece bir gün içinde aynı şablon iki kez çıkmaz ve her slot zamanla bü
 Komut (S = slot sırası, N = şablon sayısı):
 `python3 -c "import datetime as d,math; N=6;S=0; n=d.datetime.now(d.timezone(d.timedelta(hours=3))).timetuple().tm_yday; m=next(k for k in range(3,99) if math.gcd(k,N)==1); print((m*n+S)%N)"`
 
+Performans ayarı: listeyi kullanmadan önce `references/performans.md`'deki "Bu haftanın ayarı"nı uygula:
+"Dinlenen" şablonu listeden çıkar, "Öne çıkan" şablonları listenin sonuna bir kez daha ekle; N bu düzenlenmiş
+listenin uzunluğudur. Dosya yoksa ya da ayar boşsa listeyi olduğu gibi kullan.
+
 Yedek kuralı: hesaplanan şablonun scripti kullanılan skill'de yoksa ya da o şablon bugün zaten
 paylaşıldıysa listede sıradaki (mod N) şablona geç; bugün paylaşılmamış ve scripti olan ilk şablonu kullan.
 
