@@ -1,0 +1,46 @@
+# Fikir havuzu (açık kaynak projelerden ilham)
+
+Kullanıcı 21 Aralık'ta "bu tarz açık projeler varsa onlardan fikir al, ekle; haftada bir ajan kontrol
+etsin" dedi. Kural: **yalnızca mekanik fikri alınır.** Başkalarının kodu, videosu, görseli, müziği,
+adı ya da markası kopyalanmaz; şablon bizim kendi Python + numpy + Pillow + ffmpeg kodumuzla yazılır.
+Belirli bir oyunun ya da kanalın birebir kopyası yapılmaz.
+
+## Taranan kaynaklar
+
+| Kaynak | Lisans | Son bakış |
+|---|---|---|
+| github.com/haiderfarooq3/physics-reel | MIT | 2026-12-21 |
+| github.com/Steven-ODell/mesmer | belirtilmemiş | 2026-12-21 |
+| github.com/maybe-raven/multiply-or-release | MIT / Apache-2.0 | 2026-12-21 |
+| github.com/StanislavPetrovV/Python-Galton-Board- | MIT | 2026-12-21 |
+
+Haftalık ajan yeni kaynakları bu tabloya ekler, durumu "yapıldı" olan fikirleri işaretler.
+
+## Fikirler
+
+Durum: `bekliyor` (henüz yapılmadı), `deneme` (şablon yazıldı, kullanıcı onayı bekliyor),
+`rotasyonda` (onaylandı, günlük dönüşte), `elendi`.
+
+| # | Fikir | Kısa tarif | Kanca / sayaç | Durum |
+|---|---|---|---|---|
+| 1 | Galton tahtası (Plinko) | Yüzlerce top çivilerden sekerek alttaki bölmelere düşer, çan eğrisi oluşur. Çiviler gamda nota çalar. | "Hangi bölme en çok dolacak?" | deneme (`sim_plinko.py`) |
+| 2 | Hızlanan top | Uzun kıvrımlı yolda ince çizgiler; top her çizgiyi kırdıkça hızlanır, sonda duvara çarpar. | kırılan çizgi sayısı | bekliyor |
+| 3 | Büyüyen top | Dönen çokgen/çemberde top her sekişte büyür, sonunda alanı doldurur. | top çapı % | bekliyor |
+| 4 | Bölünen top (çokgende) | Her duvar çarpışmasında top ikiye bölünür, çokgen dolup patlar. | top sayısı | bekliyor (sim_cogalan'a benzer, farkı belirgin olmalı) |
+| 5 | Kara delik | Dönen disk kara deliğe spiral çizerek düşer; her yutuşta delik büyür. | yutulan parçacık | bekliyor |
+| 6 | Poliritim yaylar | İç içe yaylarda noktalar biraz farklı hızlarda döner; çizgiye her değişte çan çalar, döngü sonunda hizalanır. | hizalanmaya kalan sn | bekliyor |
+| 7 | Sarkaç dalgası | Farklı periyotlu sarkaçlar yılan ve örgü desenleri yapıp tekrar hizalanır. | — | bekliyor |
+| 8 | Alan savaşı (pong wars) | Toplar yalnızca kendi renginde gezip sınırdaki kareleri çalar. | alan % | elendi (denendi, hep %25'te dengeleniyor) |
+| 9 | Çarpıştır ve birleştir | Düşen aynı renkli/ boyutlu toplar birleşip büyür, son formda biter. | en büyük boyut | bekliyor |
+| 10 | Çarp ya da sal | Bilyeler parkurdan geçip "x2 / x4 / ateş" bölmelerine düşer; her bilyenin taretini besler, taretler kare savaşı yapar. | kazanan taret | bekliyor (karmaşık) |
+| 11 | Pres ve üçleme | Dairesel odada plakalar kapanır; sıkışan her top yeni renkte üç top olur, oda patlar. | top sayısı | bekliyor |
+| 12 | Labirent sel | Su (parçacıklar) labirentte kendi yolunu bulup aşağı akar. | dolan oran | bekliyor |
+
+## Yeni şablon eklerken
+
+1. Fikri kendi kodunla `scripts/sim_<ad>.py` olarak yaz; CLI diğer şablonlarla aynı olsun
+   (`<cikti.mp4> --tohum --tema normal|yilbasi --final-yazi`).
+2. 9:16, 30 fps, 20–60 sn; ilk 2 sn'de hareket; sonda net bir final ekranı; ses olaylardan sentezlenir.
+3. En az 2 tohumla üret, `scripts/qc_kareler.sh` ile sıkı QC yap.
+4. Kullanıcıya örnek videoyu gönder. **Onay gelmeden rotasyona ekleme.** Onaylanınca SKILL.md'deki
+   dönüş listesine ve üç zamanlanmış görevin talimatına ekle.
