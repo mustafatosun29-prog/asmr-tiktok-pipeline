@@ -26,8 +26,9 @@ Kullanıcı deneme videolarını gördü ve mekanik olarak **iç içe dönen hal
 - Şablon: `scripts/sim_halkalar.py`. Video, son halka kırılınca kendiliğinden biter (genelde 50–65 sn).
 
 ## Slotlara göre şablon (rotasyon)
-Slotlar sabit şablona bağlı değildir. SKILL.md'deki 5'li dönüş kullanılır: liste = [halkalar, top sıralama,
-renk yarışı, tuğla kırma, bayrak savaşı], şablon = liste[(3·yılın günü + slot sırası) mod 5].
+Slotlar sabit şablona bağlı değildir. SKILL.md'deki dönüş kullanılır: liste = [halkalar, top sıralama,
+renk yarışı, tuğla kırma, bayrak savaşı, Galton tahtası, ...], şablon = liste[(m·yılın günü + slot sırası) mod N]
+(N ve m'nin tanımı SKILL.md'de).
 Halkalar çift günlerde enerjik, tek günlerde `--sakin` olur.
 
 ## Bayrak savaşı (kullanıcı 18–19 Aralık'ta istedi)
@@ -122,3 +123,8 @@ Uygulama: `scripts/sim_yaris.py <cikti.mp4> --tohum <tarih> [--sure 60] [--renk 
   "CAN YOU SOLVE IT?", "SATISFYING SORT" gibi. Yılbaşında `--tema yilbasi` ile "SORT THE ORNAMENTS"
   yazar.
 - Bu tür için 45–90 sn kuralı geçerli değildir.
+
+## Galton tahtası (21 Aralık'ta eklendi)
+- Şablon: `scripts/sim_plinko.py <cikti.mp4> --tohum <tarih> [--tema yilbasi] [--final-yazi 2027] [--dil en|tr]`.
+- 700 top çivilerden seker, 15 bölmede çan eğrisi oluşur, en dolu bölme kazanır. Video ~32 sn.
+- Varsayılan değerleri değiştirme. Açıklamada izleyiciye hangi bölmeyi tuttuğunu sor.

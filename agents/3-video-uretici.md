@@ -7,7 +7,7 @@ Konsept oyun ASMR'ı ise önce `references/oyun-asmr.md` dosyasını oku; oradak
 
 ## Adımlar
 1. Önce `references/ornek-stil.md` (kullanıcının tarzı, öncelikli), sonra `references/kodla-uretim.md` dosyasını ve
-   bugünün şablonunu SKILL.md'deki 5'li dönüşle bul (halkalar, top sıralama, renk yarışı, tuğla kırma, bayrak savaşı) ve o scripti oku.
+   bugünün şablonunu SKILL.md'deki şablon dönüşüyle bul (halkalar, top sıralama, renk yarışı, tuğla kırma, bayrak savaşı, Galton tahtası ve sonradan eklenenler) ve o scripti oku.
 2. Tarife uygun yeni bir sahne script'i yaz: `03_video/sahne.py`. Script iskeletin çıktı kurallarına uysun:
    1080x1920, 30 fps, h264, AAC ses, yaklaşık -16 ile -22 LUFS arası ses ve -1 dBTP altı tepe.
    Süre için `references/ornek-stil.md` dosyasına uy; bu tarz için 45–90 sn hedeflenir.

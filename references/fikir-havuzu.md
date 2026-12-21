@@ -23,7 +23,7 @@ Durum: `bekliyor` (henüz yapılmadı), `deneme` (şablon yazıldı, kullanıcı
 
 | # | Fikir | Kısa tarif | Kanca / sayaç | Durum |
 |---|---|---|---|---|
-| 1 | Galton tahtası (Plinko) | Yüzlerce top çivilerden sekerek alttaki bölmelere düşer, çan eğrisi oluşur. Çiviler gamda nota çalar. | "Hangi bölme en çok dolacak?" | deneme (`sim_plinko.py`) |
+| 1 | Galton tahtası (Plinko) | Yüzlerce top çivilerden sekerek alttaki bölmelere düşer, çan eğrisi oluşur. Çiviler gamda nota çalar. | "Hangi bölme en çok dolacak?" | rotasyonda (`sim_plinko.py`) |
 | 2 | Hızlanan top | Uzun kıvrımlı yolda ince çizgiler; top her çizgiyi kırdıkça hızlanır, sonda duvara çarpar. | kırılan çizgi sayısı | bekliyor |
 | 3 | Büyüyen top | Dönen çokgen/çemberde top her sekişte büyür, sonunda alanı doldurur. | top çapı % | bekliyor |
 | 4 | Bölünen top (çokgende) | Her duvar çarpışmasında top ikiye bölünür, çokgen dolup patlar. | top sayısı | bekliyor (sim_cogalan'a benzer, farkı belirgin olmalı) |
@@ -42,5 +42,11 @@ Durum: `bekliyor` (henüz yapılmadı), `deneme` (şablon yazıldı, kullanıcı
    (`<cikti.mp4> --tohum --tema normal|yilbasi --final-yazi`).
 2. 9:16, 30 fps, 20–60 sn; ilk 2 sn'de hareket; sonda net bir final ekranı; ses olaylardan sentezlenir.
 3. En az 2 tohumla üret, `scripts/qc_kareler.sh` ile sıkı QC yap.
-4. Kullanıcıya örnek videoyu gönder. **Onay gelmeden rotasyona ekleme.** Onaylanınca SKILL.md'deki
-   dönüş listesine ve üç zamanlanmış görevin talimatına ekle.
+4. Onayı kullanıcı değil bir ajan verir (kullanıcı 21 Aralık'ta "onay vermeme gerek yok, bir ajan benim yerime
+   onay versin" dedi). Şablonu yazan ajan değil, **bağımsız bir inceleme alt ajanı** karar verir: QC karelerini
+   ve agents/4-kalite-kontrol.md ölçütlerini kullanır, puan ≥ 8 ve hata maddesi yoksa ONAY, yoksa RET.
+   Ek ölçütler: mevcut şablonlardan görünür biçimde farklı mı, ilk 2 sn'de dikkat çekiyor mu, sonuç tahmin
+   edilemez mi, başkasının birebir kopyası değil mi.
+5. ONAY: SKILL.md'deki listenin sonuna ekle, ornek-stil.md'ye kısa bölüm yaz, durumu `rotasyonda` yap.
+   Günlük görevler skill'i depodan indirdiği için başka bir şey güncellemek gerekmez. RET: durumu `elendi`
+   yap ve nedenini yaz. Kullanıcıya ne yapıldığını bildir; video yine de ilk kez günlük dönüşte paylaşılır.

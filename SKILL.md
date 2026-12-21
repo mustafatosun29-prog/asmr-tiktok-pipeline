@@ -69,14 +69,19 @@ Her slotun şablonu sabit değildir; 5 şablonluk bir **dönüşümle** seçilir
 2. **Renk yarışı** `scripts/sim_yaris.py`
 3. **Tuğla kırma** `scripts/sim_tugla.py`
 4. **Bayrak savaşı** `scripts/sim_renk_savasi.py --bayrak`
+5. **Galton tahtası** `scripts/sim_plinko.py` ("which bin wins?")
 
-Hesap: `n` = bugünün yılın kaçıncı günü olduğu (Europe/Istanbul; `date +%j`), `s` = slot sırası
-(09:00 → 0, 13:00 → 1, 21:00 → 2). Bugünün şablonu = liste[(3·n + s) mod 5].
-Böylece bir gün içinde aynı şablon iki kez çıkmaz, her şablon ~1,7 günde bir gelir ve günlerin
-üçlüleri sürekli değişir. Komut: `python3 -c "import datetime as d; n=d.datetime.now(d.timezone(d.timedelta(hours=3))).timetuple().tm_yday; print((3*n+S)%5)"` (S = slot sırası).
+Liste büyüyebilir: haftalık fikir ajanı QC'den ve bağımsız incelemeden geçen yeni şablonları sona ekler.
+
+Hesap: `N` = listedeki şablon sayısı, `m` = N ile aralarında asal olan 3 veya daha büyük en küçük sayı
+(N=5 → 3, N=6 → 5, N=7 → 3, N=8 → 3, N=9 → 4), `n` = bugünün yılın kaçıncı günü olduğu (Europe/Istanbul;
+`date +%j`), `s` = slot sırası (09:00 → 0, 13:00 → 1, 21:00 → 2). Bugünün şablonu = liste[(m·n + s) mod N].
+Böylece bir gün içinde aynı şablon iki kez çıkmaz ve her slot zamanla bütün şablonları görür.
+Komut (S = slot sırası, N = şablon sayısı):
+`python3 -c "import datetime as d,math; N=6;S=0; n=d.datetime.now(d.timezone(d.timedelta(hours=3))).timetuple().tm_yday; m=next(k for k in range(3,99) if math.gcd(k,N)==1); print((m*n+S)%N)"`
 
 Yedek kuralı: hesaplanan şablonun scripti kullanılan skill'de yoksa ya da o şablon bugün zaten
-paylaşıldıysa listede sıradaki (mod 5) şablona geç; bugün paylaşılmamış ve scripti olan ilk şablonu kullan.
+paylaşıldıysa listede sıradaki (mod N) şablona geç; bugün paylaşılmamış ve scripti olan ilk şablonu kullan.
 
 | Slot | Paylaşım saati (TR) | s |
 |------|---------------------|---|
