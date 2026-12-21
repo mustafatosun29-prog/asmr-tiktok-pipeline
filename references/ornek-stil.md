@@ -26,10 +26,19 @@ Kullanıcı deneme videolarını gördü ve mekanik olarak **iç içe dönen hal
 - Şablon: `scripts/sim_halkalar.py`. Video, son halka kırılınca kendiliğinden biter (genelde 50–65 sn).
 
 ## Slotlara göre şablon (rotasyon)
-- **sabah (09:00): İÇ İÇE HALKALAR**, enerjik, `scripts/sim_halkalar.py` (`--sakin` yok).
-- **oyun (13:00): TOP SIRALAMA**, `scripts/sim_top_siralama.py` (aşağıda).
-- **klasik (21:00):** ayın günü % 3 → 1: İÇ İÇE HALKALAR (`--sakin`, sabahkinden farklı: halka sayısı,
-  renkler, boşluk); 2: RENK YARIŞI (`scripts/sim_yaris.py`); 0: TUĞLA KIRMA (`scripts/sim_tugla.py`, aşağıda).
+Slotlar sabit şablona bağlı değildir. SKILL.md'deki 5'li dönüş kullanılır: liste = [halkalar, top sıralama,
+renk yarışı, tuğla kırma, bayrak savaşı], şablon = liste[(3·yılın günü + slot sırası) mod 5].
+Halkalar çift günlerde enerjik, tek günlerde `--sakin` olur.
+
+## Bayrak savaşı (kullanıcı 18–19 Aralık'ta istedi)
+- Şablon: `scripts/sim_renk_savasi.py <cikti.mp4> --bayrak --tohum <tarih> [--ulkeler TR,BR,US,JP]
+  [--tema yilbasi] [--final-yazi 2027] [--dil en|tr]`. Bayrak görselleri `assets/bayraklar/` (flag-icons, MIT).
+- Her ülke 3 topla başlar; top duvara çarptıkça +1 çoğalır; farklı ülkeden toplar çarpışınca biri
+  diğerinin ülkesine geçer; sayısı sıfıra inen ülke "OUT" olur, tek ülke kalınca "X WINS!".
+  Varsayılan tempo (kullanıcı "biraz daha yavaş" istedi): `--hiz 380 --donusum 0.05`; değiştirme. Video 34–45 sn.
+- Ülkeler: `--ulkeler` verilmezse rastgele 4 ülke seçilir. Türkiye'yi her 2 bayrak videosundan birine koy
+  (ör. `--ulkeler TR,` + 3 farklı renkli ülke). Kazanan simülasyonla belirlenir; sonucu elle seçme.
+- Açıklama fikri: "Hangi ülkeyi tutuyorsun? Yorumlara yaz", "Bayrağın kazanırsa beğen".
 
 ## Tuğla kırma (3. örnek, kullanıcı 18 Aralık'ta onayladı)
 - Kullanıcının örneği: piksel tuğla duvarın içinde kıvrılan çelik çerçeveli bir labirent, altta otomatik

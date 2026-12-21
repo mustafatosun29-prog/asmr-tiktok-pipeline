@@ -60,11 +60,29 @@ başarısız olursa hattın tamamını değil, yalnızca o adımı yeniden çal�
 Kullanıcı günde 3 video istiyor. Her gün üç zamanlanmış görev bu skill'i "GÜNLÜK MOD" ile çağırır.
 Her görev **1 video** üretir:
 
-| Slot | Paylaşım saati (TR) | İçerik |
-|------|---------------------|--------|
-| `sabah` | 09:00 | **İç içe halkalar**, enerjik (`--sakin` yok), `scripts/sim_halkalar.py`. TikTok'ta en çok izlenen tür |
-| `oyun` | 13:00 | **Top sıralama**, `scripts/sim_top_siralama.py`. YouTube'da en çok izlenen tür |
-| `klasik` | 21:00 | 3'lü dönüş, ayın günü 3'e bölünür: kalan 1 → **halkalar** sakin ve farklı varyasyonla (`--sakin`), kalan 2 → **renk yarışı** (`scripts/sim_yaris.py`), kalan 0 → **tuğla kırma** (`scripts/sim_tugla.py`) |
+Her slotun şablonu sabit değildir; 5 şablonluk bir **dönüşümle** seçilir (21 Aralık'ta kullanıcı
+"hep aynı videolar yükleniyor" dedi: eski düzende her gün halka + top sıralama çıkıyordu).
+
+Şablon listesi (sıra önemli):
+0. **İç içe halkalar** `scripts/sim_halkalar.py` (çift günlerde enerjik, tek günlerde `--sakin`)
+1. **Top sıralama** `scripts/sim_top_siralama.py`
+2. **Renk yarışı** `scripts/sim_yaris.py`
+3. **Tuğla kırma** `scripts/sim_tugla.py`
+4. **Bayrak savaşı** `scripts/sim_renk_savasi.py --bayrak`
+
+Hesap: `n` = bugünün yılın kaçıncı günü olduğu (Europe/Istanbul; `date +%j`), `s` = slot sırası
+(09:00 → 0, 13:00 → 1, 21:00 → 2). Bugünün şablonu = liste[(3·n + s) mod 5].
+Böylece bir gün içinde aynı şablon iki kez çıkmaz, her şablon ~1,7 günde bir gelir ve günlerin
+üçlüleri sürekli değişir. Komut: `python3 -c "import datetime as d; n=d.datetime.now(d.timezone(d.timedelta(hours=3))).timetuple().tm_yday; print((3*n+S)%5)"` (S = slot sırası).
+
+Yedek kuralı: hesaplanan şablonun scripti kullanılan skill'de yoksa ya da o şablon bugün zaten
+paylaşıldıysa listede sıradaki (mod 5) şablona geç; bugün paylaşılmamış ve scripti olan ilk şablonu kullan.
+
+| Slot | Paylaşım saati (TR) | s |
+|------|---------------------|---|
+| `sabah` | 09:00 | 0 |
+| `oyun` | 13:00 | 1 |
+| `klasik` | 21:00 | 2 |
 
 **Sezonluk tema:** 15 Aralık – 1 Ocak arasında bütün slotlar **yılbaşı temalı** olur
 (`references/yilbasi.md`). Slotun şablonu değişmez; yalnızca `--tema yilbasi` ve `--final-yazi 2027` eklenir. Ajan 1, 2, 3 ve 5'e bu dosyayı okumalarını söyle.
@@ -94,7 +112,7 @@ Günlük modda farklı olan kurallar:
     sayısı, renk paleti, düzen. Bugünün tarihini `--tohum` olarak ver (ör. 20261218).
   - **Aynı gün aynı şablon iki kez kullanılmaz.** Bugün (Europe/Istanbul) hangi şablonlar
     paylaşıldı, açıklamalardan çıkar (ör. "color race / which color" = yarış, "rings" = halka,
-    "ball sort / tubes" = top sıralama, "brick breaker / bricks" = tuğla kırma). Slotun şablonu bugün zaten paylaşıldıysa (ör. 13:00 yanlışlıkla
+    "ball sort / tubes" = top sıralama, "brick breaker / bricks" = tuğla kırma, "which country / flags" = bayrak savaşı). Slotun şablonu bugün zaten paylaşıldıysa (ör. 13:00 yanlışlıkla
     yarış attıysa) bugün hiç paylaşılmamış başka bir şablona geç. Aynı tohum + aynı ayar birebir aynı
     videoyu üretir; elle yeniden üretimde ya da aynı gün ikinci kez tohumu `YYYYMMDD` + slot no
     (09→1, 13→2, 21→3) yap (ör. 202612183).
