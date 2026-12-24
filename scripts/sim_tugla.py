@@ -127,10 +127,12 @@ kirik = 0
 bitti_t = None
 supur_hiz = None
 
-FONT = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
+FONT = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 46)
+FONT_S = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 66)
 FONT_K = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 22)
 FONT_B = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 86)
 FONT_F = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 120)
+BASLIK = ["CAN 3 BALLS CLEAR THE WALL?", "HOW FAST WILL IT FALL?", "3 BALLS VS THE MAZE", "WAIT FOR THE LAST BRICK"][(a.tohum // 10 + a.tohum) % 4]
 GUC_RENK = {1: (40, 190, 210), 2: (150, 220, 60), 3: (30, 120, 50)}
 GUC_YAZI = {1: "+3", 2: "x3", 3: "<->"}
 
@@ -160,7 +162,13 @@ def vur(r, c, t):
         if not g and len(dusen) < 6 and rng.random() < (a.sans * 3 if t < 12 else a.sans):
             g = int(rng.choice([1, 2, 2, 3]))
         if g:
-            dusen.append([cc * CS + CS / 2, GY + rr * CS + CS / 2, g])
+            # kapsül kenardan kesilmesin ve başka bir kapsülle üst üste düşmesin
+            x0, y0 = min(max(cc * CS + CS / 2, 26), W - 26), GY + rr * CS + CS / 2
+            for kay in sorted(range(-480, 481, 24), key=abs):
+                x = x0 + kay
+                if 26 <= x <= W - 26 and all(math.hypot(x - d[0], y0 - d[1]) > 46 for d in dusen):
+                    break
+            dusen.append([x, y0, g])
             guc[rr, cc] = 0
     for rr, cc in zip(r[~kirilan].tolist(), c[~kirilan].tolist()):
         olay.append((t, "tik", 0))
@@ -196,8 +204,8 @@ while f < son_f:
             pos[:, 0] = nx
             # y ekseni
             ny = pos[:, 1] + vel[:, 1] * DT
-            tavan = ny < BR
-            vel[tavan, 1] = np.abs(vel[tavan, 1]); ny[tavan] = BR
+            tavan = ny < GY + BR                  # üstteki başlık alanına top girmesin
+            vel[tavan, 1] = np.abs(vel[tavan, 1]); ny[tavan] = GY + BR
             r, c, ic = hucre(pos[:, 0], ny)
             dolu = ic & (hp[r, c] > 0)
             if dolu.any():
@@ -247,6 +255,11 @@ while f < son_f:
         aci = math.radians(-90 + rng.uniform(-30, 30))
         pos = np.array([[pad_x, PY - 14.0]]); vel = np.array([[HIZ * math.cos(aci), HIZ * math.sin(aci)]])
         olay.append((t, "raket", 0))
+    # top azalınca raket 0,5 sn'de bir yeni top atar: duvar yarım kalmasın
+    elif bitti_t is None and t > 5 and len(pos) < min(20, 8 + (t - 5) / 2) and f % (FPS // 2) == 0:
+        aci = math.radians(-90 + rng.uniform(-35, 35))
+        pos = np.vstack([pos, [[pad_x, PY - 14.0]]]); vel = np.vstack([vel, [[HIZ * math.cos(aci), HIZ * math.sin(aci)]]])
+        olay.append((t, "raket", 0))
     # raket: aşağı inen en alçak topu (yoksa düşen güçlendirmeyi) takip et
     hedef = None
     if dusen:
@@ -266,7 +279,7 @@ while f < son_f:
 
     # final süpürmesi: %98'den sonra kalan son tuğlalar ~1 sn içinde sırayla patlar (uzun kuyruk olmasın)
     kalan_n = int((hp > 0).sum())
-    if bitti_t is None and 0 < kalan_n <= max(8, int(toplam_tugla * 0.02)):
+    if bitti_t is None and 0 < kalan_n <= max(8, int(toplam_tugla * (0.02 + max(0, t - 34) * 0.01))):
         if supur_hiz is None:
             supur_hiz = max(1, int(math.ceil(kalan_n / (1.0 * FPS))))
         kk = np.argwhere(hp > 0)
@@ -277,6 +290,7 @@ while f < son_f:
         bitti_t = t
         son_f = min(NF_MAX + int(3.5 * FPS), f + int(3.5 * FPS))
         olay.append((t, "kazan", 0))
+        dusen = []
 
     # ---- çizim: ızgara numpy ile
     tuval = np.empty((GR, GC, 3), np.uint8)
@@ -299,19 +313,28 @@ while f < son_f:
     if kar is not None:
         kar[:, 1] = (kar[:, 1] + 1.0) % H
         for x, y in kar:
-            if not (GY <= y < GB):
+            if GB <= y:
                 dr.ellipse([x - 2, y - 2, x + 2, y + 2], fill=(70, 72, 86))
     # raket
     dr.rounded_rectangle([pad_x - pad_w / 2, PY, pad_x + pad_w / 2, PY + 14], 5, fill=(235, 80, 80))
     # düşen güçlendirmeler
     for x, y, g in dusen:
         dr.ellipse([x - 18, y - 18, x + 18, y + 18], fill=GUC_RENK[g], outline=(255, 255, 255), width=2)
-        dr.text((x, y), GUC_YAZI[g], font=FONT_K, fill=(255, 255, 255), anchor="mm")
+        if g == 3:                                # genişletme: çift yönlü ok
+            dr.line([(x - 8, y), (x + 8, y)], fill=(255, 255, 255), width=4)
+            for yn in (-1, 1):
+                dr.polygon([(x + yn * 14, y), (x + yn * 6, y - 7), (x + yn * 6, y + 7)], fill=(255, 255, 255))
+        else:
+            dr.text((x, y), GUC_YAZI[g], font=FONT_K, fill=(255, 255, 255), anchor="mm")
     for x, y in pos:
         dr.ellipse([x - BR, y - BR, x + BR, y + BR], fill=(245, 245, 245))
     # alt bilgi
     yuzde = int(100 * kirik / max(1, toplam_tugla))
-    dr.text((W / 2, 1680), f"BALLS {len(pos)}   ·   {yuzde}%", font=FONT, fill=(200, 200, 205), anchor="mm")
+    dr.text((W / 2, 98), BASLIK, font=FONT, fill=(255, 255, 255), anchor="mm",
+            stroke_width=4, stroke_fill=(0, 0, 0))
+    dr.text((W / 2, 170), f"{len(pos)} BALLS  ·  {yuzde}%", font=FONT_S, fill=(255, 215, 70), anchor="mm",
+            stroke_width=5, stroke_fill=(0, 0, 0))
+    dr.line([(0, GY - 3), (W, GY - 3)], fill=(235, 235, 240), width=5)
     if bitti_t is not None and t >= bitti_t + 0.2:
         al = min(1.0, (t - bitti_t - 0.2) / 0.5)
         ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
@@ -372,7 +395,7 @@ for ts, tr, d in olay:
             ekle(ts + 0.12 * j, 0.32 * np.sin(2 * np.pi * fr * tt) * np.exp(-tt * 3.5))
 audio = audio[: int(SURE * SR)]
 audio = np.tanh(audio / max(1e-9, np.percentile(np.abs(audio), 99.9)))
-pcm = (np.repeat(audio[:, None], 2, axis=1) * 0.8 * 32767).astype(np.int16)
+pcm = (np.repeat(audio[:, None], 2, axis=1) * 0.5 * 32767).astype(np.int16)
 wpath = os.path.join(tmp, "a.wav")
 with wave.open(wpath, "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
@@ -382,3 +405,5 @@ subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", vpath, "-i", wpath, 
 kalan_t = int((hp > 0).sum())
 print(f"Hazır: {a.out}  (süre: {SURE:.1f} sn, kazanma: {bitti_t if bitti_t is None else round(bitti_t, 1)} sn, "
       f"kalan tuğla: {kalan_t}/{toplam_tugla}, son top: {len(pos)})")
+if bitti_t is None:
+    raise SystemExit("HATA: duvar bitmedi, final yok. Başka tohumla yeniden üret.")
