@@ -71,6 +71,7 @@ Her slotun şablonu sabit değildir; aşağıdaki listeden bir **dönüşümle**
 4. **Bayrak savaşı** `scripts/sim_renk_savasi.py --bayrak`
 5. **Galton tahtası** `scripts/sim_plinko.py` ("which bin wins?")
 6. **Labirent yarışı** `scripts/sim_labirent.py` ("which color fills more?"; açıklamalarda maze/labyrinth geçer)
+7. **Katlanan toplar** `scripts/sim_katlama.py` ("1 ball doubles into 4,096"; açıklamalarda doubles/hidden picture geçer)
 
 Liste büyüyebilir: haftalık fikir ajanı QC'den ve bağımsız incelemeden geçen yeni şablonları sona ekler.
 
@@ -87,8 +88,10 @@ iki kez, dinlenen hiç) uygular. Eski formül aynı şablonu üç gün üst üst
 | `oyun` | 13:00 | 1 |
 | `klasik` | 21:00 | 2 |
 
-**Sezonluk tema:** 15 Aralık – 1 Ocak arasında bütün slotlar **yılbaşı temalı** olur
-(`references/yilbasi.md`). Slotun şablonu değişmez; yalnızca `--tema yilbasi` ve `--final-yazi 2027` eklenir. Ajan 1, 2, 3 ve 5'e bu dosyayı okumalarını söyle.
+**Sezonluk tema:** 15 Aralık – 1 Ocak arasında yalnızca **13:00 (`oyun`) slotu** yılbaşı temalı olur
+(`references/yilbasi.md`, `--tema yilbasi`). 09:00 ve 21:00 slotları **normal temayla** çıkar. Kullanıcı 25 Aralık'ta
+"2027'ye takılıp kalma" dedi: `--final-yazi 2027` yalnızca 31 Aralık ve 1 Ocak'ta kullanılır; öteki günler ekranda,
+başlıkta ve açıklamada 2027 geçmez.
 
 **Kullanıcının stil örnekleri:** `references/ornek-stil.md` varsa bütün ajanlar ona öncelik verir.
 O dosya kullanıcının beğendiği videolardan çıkarılmış stil kurallarıdır ve trend araştırmasının

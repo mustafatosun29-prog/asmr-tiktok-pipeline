@@ -42,8 +42,8 @@ Durum: `bekliyor` (henüz yapılmadı), `deneme` (şablon yazıldı, kullanıcı
 | 11 | Pres ve üçleme | Dairesel odada plakalar kapanır; sıkışan her top yeni renkte üç top olur, oda patlar. | top sayısı | bekliyor |
 | 12 | Labirent sel | İki renkli su aynı labirenti doldurur; önünü kapatan renk ötekini durdurur. | "hangi renk daha çok doldurur?", canlı % | rotasyonda (`sim_labirent.py`) |
 | 13 | Son bayrak kalır | Çok sayıda bayrak topu daralan, dönen boşluklu halkada; dışarı düşen elenir, son kalan kazanır. | kalan ülke sayısı | bekliyor (öncelikli) |
-| 14 | Taşana kadar çoğalma | Pres/çene her kapandığında toplar katlanır, kap taşınca biter. İlk katlanma ilk saniyede olmalı. | dev top sayacı | bekliyor (öncelikli; TikTok'ta çoğalan top videoları en çok izlenenler) |
-| 15 | Toplar yazı oluyor | Yağan toplar yerleşip bir sayı ya da şekil oluşturur (yılbaşında 2027). | kalan top | bekliyor |
+| 14 | Taşana kadar çoğalma | Pres/çene her kapandığında toplar katlanır, kap taşınca biter. İlk katlanma ilk saniyede olmalı. | dev top sayacı | rotasyonda (`sim_katlama.py`, 15 ile birleşti) |
+| 15 | Toplar yazı oluyor | Yağan toplar yerleşip bir sayı ya da şekil oluşturur | kalan top | rotasyonda (`sim_katlama.py`, 14 ile birleşti) |
 | 16 | Domino zinciri | Tek dokunuşla uzayan, kıvrımlı zincir; sonda büyük taş. | devrilen taş | bekliyor |
 
 Görsel dersler (physics-reel demo videosundan): iki satırlı kanca ve renkli ikinci satır, tek ve çok büyük canlı

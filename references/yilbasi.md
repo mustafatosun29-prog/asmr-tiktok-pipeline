@@ -1,6 +1,7 @@
 # Yılbaşı Teması (15 Aralık – 1 Ocak)
 
-Bu tarihler arasında **iki slotun videosu da yılbaşı temalı** olur. Slotun kendi karakteri korunur:
+**Güncel kural (25 Aralık):** yalnızca 13:00 slotu yılbaşı temalıdır; "2027" yalnızca 31 Aralık ve 1 Ocak'ta kullanılır
+(SKILL.md, "Sezonluk tema"). Slotun kendi karakteri korunur:
 `oyun` slotu oyun animasyonu, `klasik` slotu sakin ve yavaş bir sahnedir. Kodla üretim kuralları
 (`kodla-uretim.md`) ve özgünlük kuralları (`oyun-asmr.md`) aynen geçerlidir.
 

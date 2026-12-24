@@ -135,3 +135,13 @@ Uygulama: `scripts/sim_yaris.py <cikti.mp4> --tohum <tarih> [--sure 60] [--renk 
   tohuma göre kalp, daire ya da elmas. Süre ~23 sn; `--sure` değerini değiştirme.
 - Kazananı elle seçme; açıklamada kazananı yazma, hangi rengi tuttuğunu sor. Açıklamada "maze" kelimesi geçsin
   ki ertesi gün şablon tanınsın ("color race" yazma, o Renk yarışı'dır).
+
+## Katlanan toplar (25 Aralık'ta eklendi)
+- Şablon: `scripts/sim_katlama.py <cikti.mp4> --tohum <tarih> [--tema yilbasi] [--resim oto] [--dil en|tr]`.
+- Tek top her vuruşta ikiye bölünür (1 → 4.096) ve toplar yerine oturunca gizli bir resim çıkar. Süre ~22 sn, 60 kare/sn.
+- Normal resimler: gunbatimi, gezegen, kalp, kedi, karpuz, roket, cicek, mantar. Yılbaşı: agac, kardanadam, hediye.
+  Son 30 günün paylaşımlarında çıkan resmi tekrar kullanma; gerekirse `--resim` ile başka birini seç.
+- `--final-yazi` verme: cevap (resmin adı) zaten yazılır.
+- Üretim 4 çekirdekte ~1,5 dk sürer; komutu 10 dk zaman sınırıyla çalıştır. numba yoksa script kendisi kurar (ücretsiz).
+- Açıklamada sayı ve tahmin sorusu olsun ("1 ball → 4,096. What's the hidden picture?"), **cevabı yazma**.
+  "doubles" ya da "hidden picture" geçsin ki ertesi gün şablon tanınsın.
