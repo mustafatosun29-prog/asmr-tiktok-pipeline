@@ -60,7 +60,7 @@ başarısız olursa hattın tamamını değil, yalnızca o adımı yeniden çal�
 Kullanıcı günde 3 video istiyor. Her gün üç zamanlanmış görev bu skill'i "GÜNLÜK MOD" ile çağırır.
 Her görev **1 video** üretir:
 
-Her slotun şablonu sabit değildir; 5 şablonluk bir **dönüşümle** seçilir (21 Aralık'ta kullanıcı
+Her slotun şablonu sabit değildir; aşağıdaki listeden bir **dönüşümle** seçilir (21 Aralık'ta kullanıcı
 "hep aynı videolar yükleniyor" dedi: eski düzende her gün halka + top sıralama çıkıyordu).
 
 Şablon listesi (sıra önemli):
@@ -73,19 +73,12 @@ Her slotun şablonu sabit değildir; 5 şablonluk bir **dönüşümle** seçilir
 
 Liste büyüyebilir: haftalık fikir ajanı QC'den ve bağımsız incelemeden geçen yeni şablonları sona ekler.
 
-Hesap: `N` = listedeki şablon sayısı, `m` = N ile aralarında asal olan 3 veya daha büyük en küçük sayı
-(N=5 → 3, N=6 → 5, N=7 → 3, N=8 → 3, N=9 → 4), `n` = bugünün yılın kaçıncı günü olduğu (Europe/Istanbul;
-`date +%j`), `s` = slot sırası (09:00 → 0, 13:00 → 1, 21:00 → 2). Bugünün şablonu = liste[(m·n + s) mod N].
-Böylece bir gün içinde aynı şablon iki kez çıkmaz ve her slot zamanla bütün şablonları görür.
-Komut (S = slot sırası, N = şablon sayısı):
-`python3 -c "import datetime as d,math; N=6;S=0; n=d.datetime.now(d.timezone(d.timedelta(hours=3))).timetuple().tm_yday; m=next(k for k in range(3,99) if math.gcd(k,N)==1); print((m*n+S)%N)"`
-
-Performans ayarı: listeyi kullanmadan önce `references/performans.md`'deki "Bu haftanın ayarı"nı uygula:
-"Dinlenen" şablonu listeden çıkar, "Öne çıkan" şablonları listenin sonuna bir kez daha ekle; N bu düzenlenmiş
-listenin uzunluğudur. Dosya yoksa ya da ayar boşsa listeyi olduğu gibi kullan.
-
-Yedek kuralı: hesaplanan şablonun scripti kullanılan skill'de yoksa ya da o şablon bugün zaten
-paylaşıldıysa listede sıradaki (mod N) şablona geç; bugün paylaşılmamış ve scripti olan ilk şablonu kullan.
+**Seçim `scripts/sablon_sec.py` ile yapılır, elle hesaplama:**
+`python3 scripts/sablon_sec.py --slot S --bugun "<bugün paylaşılanlar>" --dun "<dün paylaşılanlar>"`
+(S: 09:00 → 0, 13:00 → 1, 21:00 → 2; adlar yukarıdaki listedeki gibi, virgülle; hiç yoksa boş bırak.)
+Dün ve bugün paylaşılan şablonları (Europe/Istanbul) paylaşım listesindeki açıklamalardan çıkar. Script bu
+şablonları atlar, scripti eksik olanı kullanmaz ve `references/performans.md`'deki haftalık ayarı (öne çıkan
+iki kez, dinlenen hiç) uygular. Eski formül aynı şablonu üç gün üst üste getirdiği için 24 Aralık'ta değişti.
 
 | Slot | Paylaşım saati (TR) | s |
 |------|---------------------|---|

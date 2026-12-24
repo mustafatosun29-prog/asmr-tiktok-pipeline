@@ -26,9 +26,8 @@ Kullanıcı deneme videolarını gördü ve mekanik olarak **iç içe dönen hal
 - Şablon: `scripts/sim_halkalar.py`. Video, son halka kırılınca kendiliğinden biter (genelde 50–65 sn).
 
 ## Slotlara göre şablon (rotasyon)
-Slotlar sabit şablona bağlı değildir. SKILL.md'deki dönüş kullanılır: liste = [halkalar, top sıralama,
-renk yarışı, tuğla kırma, bayrak savaşı, Galton tahtası, ...], şablon = liste[(m·yılın günü + slot sırası) mod N]
-(N ve m'nin tanımı SKILL.md'de).
+Slotlar sabit şablona bağlı değildir. Şablonu `scripts/sablon_sec.py` seçer (bkz. SKILL.md); dün ya da
+bugün paylaşılan şablon tekrar kullanılmaz.
 Halkalar çift günlerde enerjik, tek günlerde `--sakin` olur.
 
 ## Bayrak savaşı (kullanıcı 18–19 Aralık'ta istedi)
