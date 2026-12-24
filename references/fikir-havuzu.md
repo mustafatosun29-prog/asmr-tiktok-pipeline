@@ -9,13 +9,18 @@ Belirli bir oyunun ya da kanalın birebir kopyası yapılmaz.
 
 | Kaynak | Lisans | Son bakış |
 |---|---|---|
-| github.com/haiderfarooq3/physics-reel | MIT | 2026-12-21 |
+| github.com/haiderfarooq3/physics-reel (en zengin kaynak, ~50 fikir) | MIT | 2026-12-24 |
 | github.com/Steven-ODell/mesmer | belirtilmemiş | 2026-12-21 |
 | github.com/maybe-raven/multiply-or-release | MIT / Apache-2.0 | 2026-12-21 |
 | github.com/StanislavPetrovV/Python-Galton-Board- | MIT | 2026-12-21 |
+| github.com/bluelove0836-netizen/physics-shorts | MIT | 2026-12-24 (yalnızca README) |
+| github.com/yurchik228336/zalipalki | MIT | 2026-12-24 (yalnızca README) |
+| github.com/ManvirBal08/satisfying-simulations | belirtilmemiş | 2026-12-24 (yalnızca README) |
+| github.com/modeusfloaaa/bounce-studio | belirtilmemiş | 2026-12-24 (yalnızca README) |
+| github.com/iamrahul25/satisfying-simulations | belirtilmemiş | 2026-12-24 (yalnızca README) |
 
 Haftalık ajan yeni kaynakları bu tabloya ekler, depolardaki örnek videoları (ör. docs/*.mp4) ffmpeg ile kareye
-böler ve inceler (kod çalıştırmaz),, durumu "yapıldı" olan fikirleri işaretler.
+böler ve inceler (kod çalıştırmaz), durumu "yapıldı" olan fikirleri işaretler.
 
 ## Fikirler
 
@@ -35,7 +40,14 @@ Durum: `bekliyor` (henüz yapılmadı), `deneme` (şablon yazıldı, kullanıcı
 | 9 | Çarpıştır ve birleştir | Düşen aynı renkli/ boyutlu toplar birleşip büyür, son formda biter. | en büyük boyut | bekliyor |
 | 10 | Çarp ya da sal | Bilyeler parkurdan geçip "x2 / x4 / ateş" bölmelerine düşer; her bilyenin taretini besler, taretler kare savaşı yapar. | kazanan taret | bekliyor (karmaşık) |
 | 11 | Pres ve üçleme | Dairesel odada plakalar kapanır; sıkışan her top yeni renkte üç top olur, oda patlar. | top sayısı | bekliyor |
-| 12 | Labirent sel | Su (parçacıklar) labirentte kendi yolunu bulup aşağı akar. | dolan oran | bekliyor |
+| 12 | Labirent sel | İki renkli su aynı labirenti doldurur; önünü kapatan renk ötekini durdurur. | "hangi renk daha çok doldurur?", canlı % | deneme (`sim_labirent.py`) |
+| 13 | Son bayrak kalır | Çok sayıda bayrak topu daralan, dönen boşluklu halkada; dışarı düşen elenir, son kalan kazanır. | kalan ülke sayısı | bekliyor (öncelikli) |
+| 14 | Taşana kadar çoğalma | Pres/çene her kapandığında toplar katlanır, kap taşınca biter. İlk katlanma ilk saniyede olmalı. | dev top sayacı | bekliyor (öncelikli; TikTok'ta çoğalan top videoları en çok izlenenler) |
+| 15 | Toplar yazı oluyor | Yağan toplar yerleşip bir sayı ya da şekil oluşturur (yılbaşında 2027). | kalan top | bekliyor |
+| 16 | Domino zinciri | Tek dokunuşla uzayan, kıvrımlı zincir; sonda büyük taş. | devrilen taş | bekliyor |
+
+Görsel dersler (physics-reel demo videosundan): iki satırlı kanca ve renkli ikinci satır, tek ve çok büyük canlı
+sayaç, parlama (glow), belirgin bir doruk anı.
 
 ## Yeni şablon eklerken
 

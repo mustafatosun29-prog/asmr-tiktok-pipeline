@@ -48,7 +48,7 @@ Var olan bir oyunun adı, karakteri veya görünümü kullanılmaz (bkz. `oyun-a
 
 Hız: 4 çekirdekte 12 saniyelik bir video yaklaşık 6 saniyede üretilir. Script hata verirse düzelt ve tekrar çalıştır.
 
-## sim_plinko.py (DENEME, rotasyonda değil)
+## sim_plinko.py (rotasyonda)
 Galton tahtası: 700 top üçgen çivi dizisinden seker, 15 bölmede çan eğrisi oluşur; "WHICH BIN WINS?".
 `sim_plinko.py <out> [--tohum] [--tema normal|yilbasi] [--final-yazi] [--top 700] [--sira 14] [--dil en|tr]`.
 Süre ~32 sn. Huni tohuma göre kayar, kazanan bölme 7-9 arasında değişir. Kullanıcı onaylamadan günlük dönüşe ekleme.

@@ -21,11 +21,21 @@ son 14 günün paylaşımlarının izlenme verisine bakar ve bu dosyayı güncel
 - Yeni eklenen şablon ilk 2 haftasında dinlendirilmez.
 
 ## Bu haftanın ayarı
-Güncelleme: 2026-12-21 (henüz veri yok; ilk ayar 27 Aralık'ta)
+Güncelleme: 2026-12-24 (kullanıcı izlenmelerin düştüğünü söyledi; ara ayar yapıldı)
 
-Öne çıkan: —
+Öne çıkan: İç içe halkalar
 Dinlenen: —
 
 ## Geçmiş
 | Hafta | Öne çıkan | Dinlenen | Not |
 |---|---|---|---|
+| 24 Aralık (ara) | İç içe halkalar | — | aşağıdaki veri |
+
+## 24 Aralık verisi
+- YouTube ortanca izlenme: 8-15 Aralık 1263, 16-21 Aralık 1056, 22-23 Aralık 578 (son günler henüz tam olgunlaşmadı).
+- TikTok ortanca izlenme: 9-15 Aralık 68, 16-19 Aralık 97, 20-24 Aralık 98. Düşen ortanca değil, tek tük büyük
+  çıkışlar: 1000'i geçen üç video 16 ve 18 Aralık'ta (iki halka videosu 1455 ve 1203, "2 top → 400 top" 1052).
+- Ortak yön: üçünde de toplar gözle görünür biçimde çoğalıyor ve başlıkta sayı var. Yeni fikirlerde bunu dene.
+- 22-23 Aralık'ta YouTube'da zayıf kalanlar bayrak (245), Galton'un ikinci videosu (340) ve tuğla (412). Örnek
+  sayısı az ve şablonlar yeni olduğu için dinlendirilmedi; 27 Aralık'ta yeniden bak.
+- 15-19 sn'lik eski videolar YouTube'da 22 sn ve üzerinden biraz iyiydi, ama dönem de farklıydı: kesin sonuç değil.
