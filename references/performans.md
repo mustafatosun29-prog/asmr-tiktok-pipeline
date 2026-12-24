@@ -5,7 +5,14 @@ son 14 günün paylaşımlarının izlenme verisine bakar ve bu dosyayı güncel
 önce bu dosyayı okur ve SKILL.md'deki listeyi buna göre düzenler.
 
 ## Kurallar (ajan için)
-- Veri: önce ücretsiz kaynaklar (vidiq_social_post_list vb.). vidIQ kredisi harcayan analiz araçları da
+- **Birinci kaynak Metricool** (ücretsiz plan, kredi harcamaz; 25 Aralık'ta bağlandı). getBrandSettings ile marka
+  kimliğini al, getAnalyticsDataByMetrics ile son 14 günü çek (her ağ ayrı çağrı):
+  - YouTube: YTVV02 tarih, YTVV17 başlık, YTVV06 izlenme, YTVV08 ortalama izlenme süresi, YTVV09 beğeni, YTVV12 paylaşım.
+  - TikTok: TKPO02 tarih, TKPO05 açıklama, TKPO06 süre, TKPO07 izlenme, TKPO08 beğeni, TKPO13 sonuna kadar izleyen %,
+    TKPO15 ortalama izleme süresi (son ikisi kişisel hesapta boş gelebilir).
+  - Boş ya da 0 satır "izlenme yok" demek değildir; veri henüz gelmemiştir. O zaman aşağıdaki vidIQ yoluna geç.
+  - Metricool yalnızca okumak içindir: oradan paylaşım yapma, plan yükseltme ya da deneme başlatma.
+- Yedek veri: vidIQ'nun ücretsiz araçları (vidiq_social_post_list vb.). vidIQ kredisi harcayan analiz araçları da
   kullanılabilir, ama yalnızca şu koşullarda (kullanıcı 21 Aralık'ta: "günlük 3 video, 2 platform, toplam 6
   paylaşım sorunsuz yüklendikten sonra harcanan kredinin sorunu yok, ücretsiz olduğu sürece"):
   1. O günün 3 slotunun TikTok + YouTube paylaşımlarının hepsi (6) `completed` ya da kendi saatine `scheduled`.
