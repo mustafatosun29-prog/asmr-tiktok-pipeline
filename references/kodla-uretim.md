@@ -57,3 +57,10 @@ Yeni fikirler için references/fikir-havuzu.md.
 ## sim_labirent.py (rotasyonda)
 
 İki renkli su labirent yarışı. Ayrıntı: references/ornek-stil.md, "Labirent yarışı".
+
+## 24 Aralık düzeltmeleri (tuğla ve bayrak)
+
+- `sim_tugla.py`: ses yaklaşık -16 LUFS; sayaç ve tohuma göre değişen başlık üstte, toplar oraya giremez; kapsüller
+  kenardan kesilmez ve üst üste düşmez.
+- `sim_renk_savasi.py`: toplar yalnızca boş yere doğar, iç içe geçmez, yapışıp kaymaz. 14. sn'den sonra savaş
+  kızışır; 60 tohumda video 27-42 sn sürdü. Benzer renkli ülkeler birlikte seçilmez. Kendi kopyanda ayrıca düzeltme yapma.

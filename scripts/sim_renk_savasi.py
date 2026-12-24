@@ -56,9 +56,11 @@ else:
     PALET = [((232, 72, 85), "RED", "KIRMIZI"), ((60, 200, 120), "GREEN", "YEŞİL"),
              ((250, 200, 50), "YELLOW", "SARI"), ((70, 140, 240), "BLUE", "MAVİ")]
 if a.bayrak:
-    from bayraklar import ULKELER, ulke_sec, top_sprite
+    from bayraklar import ULKELER, ulke_sec, top_sprite, yakin_renkler
     BR = 18
     KODLAR = [k.strip().upper() for k in a.ulkeler.split(",") if k.strip()] or ulke_sec(rng, a.renk)
+    if yakin_renkler(KODLAR):
+        raise SystemExit(f"HATA: renkleri fazla benzeyen ülkeler: {yakin_renkler(KODLAR)}. --ulkeler listesini değiştir.")
     a.renk = len(KODLAR)
     RENK = np.array([ULKELER[k][0] for k in KODLAR], np.float32)
     AD = [ULKELER[k][2] if a.dil == "en" else ULKELER[k][3] for k in KODLAR]
@@ -140,11 +142,17 @@ def fizik(t):
             olay.append((t, "duvar", 0))
             for i in np.nonzero(alt | ust)[0].tolist():
                 if len(K) < a.max_toplam and rng.random() < a.duvar_sans:
-                    rot = rng.choice([-1, 1]) * rng.uniform(0.35, 0.7)
-                    cs_, sn_ = math.cos(rot), math.sin(rot)
-                    v2 = np.array([V[i, 0] * cs_ - V[i, 1] * sn_, V[i, 0] * sn_ + V[i, 1] * cs_])
-                    p2 = P[i] + v2 / HIZ * (2 * BR + 2)
-                    p2 = np.clip(p2, BR, [GW - BR, GH - BR])
+                    yer = None                        # yeni top yalnızca boş yere doğar (iç içe geçme olmasın)
+                    for deneme in range(12):
+                        rot = rng.choice([-1, 1]) * rng.uniform(0.35, 0.7 + 0.12 * deneme)
+                        cs_, sn_ = math.cos(rot), math.sin(rot)
+                        v2 = np.array([V[i, 0] * cs_ - V[i, 1] * sn_, V[i, 0] * sn_ + V[i, 1] * cs_])
+                        p2 = np.clip(P[i] + v2 / HIZ * (2 * BR + 6), BR, [GW - BR, GH - BR])
+                        if np.hypot(*(P - p2).T).min() > 2 * BR + 1:
+                            yer = p2
+                            break
+                    if yer is None:
+                        continue
                     P = np.vstack([P, p2]); V = np.vstack([V, v2]); K = np.append(K, K[i])
                     dogum.append((t, p2[0], p2[1], int(K[i])))
                     olay.append((t, "dogum", int(K[i])))
@@ -158,15 +166,25 @@ def fizik(t):
         if L < 1e-6:
             continue
         n /= L
+        ort = (P[i] + P[j]) / 2                 # iç içe kalan çifti her durumda ayır
+        P[i] = ort + n * BR * 1.01; P[j] = ort - n * BR * 1.01
         rv = np.dot(V[i] - V[j], n)
         if rv >= 0:
+            if rv < 0.45 * HIZ:                 # ayrılıyor ama çok yavaş: birlikte kaymasınlar
+                V[i] += (0.45 * HIZ - rv) / 2 * n; V[j] -= (0.45 * HIZ - rv) / 2 * n
             continue
         V[i] -= rv * n; V[j] += rv * n          # eşit kütleli esnek çarpışma
-        ort = (P[i] + P[j]) / 2
-        P[i] = ort + n * BR * 1.01; P[j] = ort - n * BR * 1.01
-        p_don = a.donusum if sayim.max() < 0.88 * len(K) else 0.18  # tek taraflı kuyrukta hızlan
+        for q in (i, j):                        # hız sabitlenince ayrılma kaybolmasın: yan yana kaymayı önler
+            V[q] *= HIZ / max(1e-6, math.hypot(*V[q]))
+        eksik = 0.45 * HIZ - np.dot(V[i] - V[j], n)
+        if eksik > 0:
+            V[i] += eksik / 2 * n; V[j] -= eksik / 2 * n
+        # 14. sn'den sonra savaş giderek kızışır: video ~45 sn'yi geçmesin
+        kizis = max(0.0, t - 14) + 4 * max(0.0, t - 32)
+        p_don = min(0.5, a.donusum * (1 + kizis / 5)) if sayim.max() < 0.88 * len(K) else min(0.8, 0.35 + kizis * 0.005)
+        ustun = a.kartopu + kizis * 0.03
         if K[i] != K[j] and rng.random() < p_don:
-            wi, wj = sayim[K[i]] ** a.kartopu, sayim[K[j]] ** a.kartopu
+            wi, wj = sayim[K[i]] ** ustun, sayim[K[j]] ** ustun
             if rng.random() < wi / (wi + wj):
                 kaz, kay = i, j
             else:
@@ -177,9 +195,21 @@ def fizik(t):
             olay.append((t, "donus", int(K[kaz])))
         else:
             olay.append((t, "tik", 0))  # aynı renk ya da değişmeyen çarpışma
+    P[:, 0] = np.clip(P[:, 0], BR, GW - BR); P[:, 1] = np.clip(P[:, 1], BR, GH - BR)
     # hız sabit kalsın
     sp = np.hypot(V[:, 0], V[:, 1])[:, None]
     V *= HIZ / np.maximum(sp, 1e-6)
+    # yan yana, neredeyse aynı yöne giden çiftleri ayır (değmeseler bile yapışık görünürler)
+    d = P[:, None, :] - P[None, :, :]
+    uz = np.hypot(d[..., 0], d[..., 1])
+    for i, j in zip(*np.nonzero(np.triu(uz < 2 * BR + 6, 1))):
+        n = d[i, j] / max(1e-6, uz[i, j])
+        rv = np.dot(V[i] - V[j], n)
+        if abs(rv) < 0.5 * HIZ:
+            ek = (0.6 * HIZ - rv) / 2 * n
+            for q, isa in ((i, 1), (j, -1)):
+                V[q] += isa * ek
+                V[q] *= HIZ / max(1e-6, math.hypot(*V[q]))
     # geçtiği kareyi boya
     c = np.clip((P[:, 0] // CS).astype(int), 0, GC - 1)
     r = np.clip((P[:, 1] // CS).astype(int), 0, GR - 1)
@@ -207,11 +237,14 @@ while f < son_f:
             olay.append((t + 1.8, "akor", 0))
     else:
         # final: toplar sakinleşerek dolaşmaya devam etsin
-        P += V * (1 / FPS) * max(0.15, 1 - (t - bitti_t))
-        for ax, lim in ((0, GW), (1, GH)):
-            alt = P[:, ax] < BR; ust = P[:, ax] > lim - BR
-            V[alt, ax] = np.abs(V[alt, ax]); V[ust, ax] = -np.abs(V[ust, ax])
-            P[:, ax] = np.clip(P[:, ax], BR, lim - BR)
+        # aynı fizik yavaşlatılarak sürer (toplar iç içe geçmez), ama doğum, renk değişimi ve ses olmaz
+        a.duvar_sans = 0
+        DT = max(0.15, 1 - (t - bitti_t)) / FPS / SUB
+        n_olay, n_don, K_son = len(olay), len(donusum), K.copy()
+        for s in range(SUB):
+            fizik(t)
+        K = K_son
+        del olay[n_olay:], donusum[n_don:]
 
     # ---- kare
     bl = TABLO[boya]                              # -1 -> son satır (boş)
@@ -256,7 +289,7 @@ while f < son_f:
         if a.bayrak:
             img.paste(IKON[i], (GX, yi - 22), IKON[i])
             dr.text((GX + 56, yi), AD[i], font=FONT_K, fill=(235, 235, 240), anchor="lm")
-            bx0, bx1 = GX + 300, GX + GW - 150
+            bx0, bx1 = GX + 325, GX + GW - 110
         else:
             dr.text((GX, yi), AD[i], font=FONT_K, fill=c, anchor="lm")
             bx0, bx1 = GX + 200, GX + GW - 150
@@ -277,6 +310,8 @@ while f < son_f:
             ov.alpha_composite(bb, (int(W / 2 - 70), 535))
         yazi = f"{AD[kazanan]} WINS!" if a.dil == "en" else f"{AD[kazanan]} KAZANDI!"
         c = tuple(int(v) for v in RENK[kazanan])
+        if max(c) < 200:      # koyu renk koyu panelde kaybolmasın
+            c = tuple(int(v * 0.45 + 255 * 0.55) for v in c)
         od.text((W / 2, 740 + dy), yazi, font=FONT_W if len(yazi) <= 11 else FONT_B, fill=c + (int(255 * u),),
                 anchor="mm", stroke_width=5, stroke_fill=(0, 0, 0, int(255 * u)))
         for i in range(3):
@@ -288,7 +323,7 @@ while f < son_f:
         if a.final_yazi and t >= bitti_t + 1.8:
             u2 = min(1.0, (t - bitti_t - 1.8) / 0.5)
             od.text((W / 2, 1200 + dy), a.final_yazi, font=FONT_F, fill=(255, 215, 90, int(255 * u2)),
-                    anchor="mm", stroke_width=6, stroke_fill=(0, 0, 0, int(255 * u2)))
+                    anchor="mm", stroke_width=11, stroke_fill=(16, 16, 22, int(255 * u2)))
         img = Image.alpha_composite(img.convert("RGBA"), ov).convert("RGB")
     ff.stdin.write(img.tobytes())
     f += 1

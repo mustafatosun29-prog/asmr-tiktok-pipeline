@@ -153,13 +153,27 @@ def top_sprite(kod, r, kenar=3, olcek=3):
     return sonuc.resize((2 * r, 2 * r), Image.LANCZOS)
 
 
+EN_AZ_FARK = 100       # iki ülkenin boya renkleri arasındaki en küçük RGB uzaklığı
+
+
+def renk_farki(a, b):
+    return math.dist(ULKELER[a][0], ULKELER[b][0])
+
+
 def ulke_sec(rng, n, zorunlu=()):
-    """Renk grupları birbirinden farklı n ülke seç."""
-    secim = list(zorunlu)
-    gruplar = {ULKELER[k][1] for k in secim}
-    for k in rng.permutation(sorted(ULKELER)):
+    """Boya renkleri birbirinden açıkça farklı n ülke seç."""
+    for _ in range(200):
+        secim = list(zorunlu)
+        for k in rng.permutation(sorted(ULKELER)):
+            if len(secim) >= n:
+                return secim
+            if k not in secim and all(ULKELER[k][1] != ULKELER[s][1] and renk_farki(k, s) >= EN_AZ_FARK for s in secim):
+                secim.append(str(k))
         if len(secim) >= n:
-            break
-        if k not in secim and ULKELER[k][1] not in gruplar:
-            secim.append(str(k)); gruplar.add(ULKELER[k][1])
-    return secim
+            return secim
+    raise ValueError("yeterince farklı renkte ülke bulunamadı")
+
+
+def yakin_renkler(kodlar):
+    """Boya renkleri birbirine fazla benzeyen çiftler."""
+    return [(a, b) for i, a in enumerate(kodlar) for b in kodlar[i + 1:] if renk_farki(a, b) < EN_AZ_FARK]

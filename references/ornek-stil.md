@@ -37,7 +37,8 @@ Halkalar çift günlerde enerjik, tek günlerde `--sakin` olur.
   diğerinin ülkesine geçer; sayısı sıfıra inen ülke "OUT" olur, tek ülke kalınca "X WINS!".
   Varsayılan tempo (kullanıcı "biraz daha yavaş" istedi): `--hiz 380 --donusum 0.05`; değiştirme. Video 34–45 sn.
 - Ülkeler: `--ulkeler` verilmezse rastgele 4 ülke seçilir. Türkiye'yi her 2 bayrak videosundan birine koy
-  (ör. `--ulkeler TR,` + 3 farklı renkli ülke). Kazanan simülasyonla belirlenir; sonucu elle seçme.
+  (ör. `--ulkeler TR,` + 3 farklı renkli ülke). Renkler çok yakınsa script hata
+  verir; o zaman başka ülke seç (çalışan örnekler: TR,BR,US,JP ya da TR,DE,AR,MX). Kazanan simülasyonla belirlenir; sonucu elle seçme.
 - Açıklama fikri: "Hangi ülkeyi tutuyorsun? Yorumlara yaz", "Bayrağın kazanırsa beğen".
 
 ## Tuğla kırma (3. örnek, kullanıcı 18 Aralık'ta onayladı)
