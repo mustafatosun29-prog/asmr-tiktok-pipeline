@@ -40,7 +40,7 @@ Durum: `bekliyor` (henüz yapılmadı), `deneme` (şablon yazıldı, kullanıcı
 | 9 | Çarpıştır ve birleştir | Düşen aynı renkli/ boyutlu toplar birleşip büyür, son formda biter. | en büyük boyut | bekliyor |
 | 10 | Çarp ya da sal | Bilyeler parkurdan geçip "x2 / x4 / ateş" bölmelerine düşer; her bilyenin taretini besler, taretler kare savaşı yapar. | kazanan taret | bekliyor (karmaşık) |
 | 11 | Pres ve üçleme | Dairesel odada plakalar kapanır; sıkışan her top yeni renkte üç top olur, oda patlar. | top sayısı | bekliyor |
-| 12 | Labirent sel | İki renkli su aynı labirenti doldurur; önünü kapatan renk ötekini durdurur. | "hangi renk daha çok doldurur?", canlı % | deneme (`sim_labirent.py`) |
+| 12 | Labirent sel | İki renkli su aynı labirenti doldurur; önünü kapatan renk ötekini durdurur. | "hangi renk daha çok doldurur?", canlı % | rotasyonda (`sim_labirent.py`) |
 | 13 | Son bayrak kalır | Çok sayıda bayrak topu daralan, dönen boşluklu halkada; dışarı düşen elenir, son kalan kazanır. | kalan ülke sayısı | bekliyor (öncelikli) |
 | 14 | Taşana kadar çoğalma | Pres/çene her kapandığında toplar katlanır, kap taşınca biter. İlk katlanma ilk saniyede olmalı. | dev top sayacı | bekliyor (öncelikli; TikTok'ta çoğalan top videoları en çok izlenenler) |
 | 15 | Toplar yazı oluyor | Yağan toplar yerleşip bir sayı ya da şekil oluşturur (yılbaşında 2027). | kalan top | bekliyor |

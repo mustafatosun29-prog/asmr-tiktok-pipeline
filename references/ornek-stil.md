@@ -127,3 +127,10 @@ Uygulama: `scripts/sim_yaris.py <cikti.mp4> --tohum <tarih> [--sure 60] [--renk 
 - Şablon: `scripts/sim_plinko.py <cikti.mp4> --tohum <tarih> [--tema yilbasi] [--final-yazi 2027] [--dil en|tr]`.
 - 700 top çivilerden seker, 15 bölmede çan eğrisi oluşur, en dolu bölme kazanır. Video ~32 sn.
 - Varsayılan değerleri değiştirme. Açıklamada izleyiciye hangi bölmeyi tuttuğunu sor.
+
+## Labirent yarışı (24 Aralık'ta eklendi)
+- Şablon: `scripts/sim_labirent.py <cikti.mp4> --tohum <tarih> [--tema yilbasi] [--final-yazi 2027] [--dil en|tr]`.
+- İki renkli su aynı labirenti doldurur, daha çok yer kaplayan renk kazanır. Yılbaşında çam ağacı, diğer günlerde
+  tohuma göre kalp, daire ya da elmas. Süre ~23 sn; `--sure` değerini değiştirme.
+- Kazananı elle seçme; açıklamada kazananı yazma, hangi rengi tuttuğunu sor. Açıklamada "maze" kelimesi geçsin
+  ki ertesi gün şablon tanınsın ("color race" yazma, o Renk yarışı'dır).

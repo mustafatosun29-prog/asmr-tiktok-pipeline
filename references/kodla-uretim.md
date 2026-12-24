@@ -53,3 +53,7 @@ Galton tahtası: 700 top üçgen çivi dizisinden seker, 15 bölmede çan eğris
 `sim_plinko.py <out> [--tohum] [--tema normal|yilbasi] [--final-yazi] [--top 700] [--sira 14] [--dil en|tr]`.
 Süre ~32 sn. Huni tohuma göre kayar, kazanan bölme 7-9 arasında değişir. Kullanıcı onaylamadan günlük dönüşe ekleme.
 Yeni fikirler için references/fikir-havuzu.md.
+
+## sim_labirent.py (rotasyonda)
+
+İki renkli su labirent yarışı. Ayrıntı: references/ornek-stil.md, "Labirent yarışı".

@@ -70,6 +70,7 @@ Her slotun şablonu sabit değildir; aşağıdaki listeden bir **dönüşümle**
 3. **Tuğla kırma** `scripts/sim_tugla.py`
 4. **Bayrak savaşı** `scripts/sim_renk_savasi.py --bayrak`
 5. **Galton tahtası** `scripts/sim_plinko.py` ("which bin wins?")
+6. **Labirent yarışı** `scripts/sim_labirent.py` ("which color fills more?"; açıklamalarda maze/labyrinth geçer)
 
 Liste büyüyebilir: haftalık fikir ajanı QC'den ve bağımsız incelemeden geçen yeni şablonları sona ekler.
 
