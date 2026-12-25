@@ -10,6 +10,8 @@ son 14 günün paylaşımlarının izlenme verisine bakar ve bu dosyayı güncel
   - YouTube: YTVV02 tarih, YTVV17 başlık, YTVV06 izlenme, YTVV08 ortalama izlenme süresi, YTVV09 beğeni, YTVV12 paylaşım.
   - TikTok: TKPO02 tarih, TKPO05 açıklama, TKPO06 süre, TKPO07 izlenme, TKPO08 beğeni, TKPO13 sonuna kadar izleyen %,
     TKPO15 ortalama izleme süresi (son ikisi kişisel hesapta boş gelebilir).
+  - 25 Aralık'taki durum: TikTok video izlenmeleri geliyor (TKPO13 ve TKPO15 boş). YouTube'da YTVV boş; YTVP02/YTVP17/YTVP06/YTVP08
+    videoları listeliyor ama izlenme boş (null, 0 değil). Kanalın günlük toplamı YTEV02 ile geliyor (2-3 gün gecikmeli).
   - Boş ya da 0 satır "izlenme yok" demek değildir; veri henüz gelmemiştir. O zaman aşağıdaki vidIQ yoluna geç.
   - Metricool yalnızca okumak içindir: oradan paylaşım yapma, plan yükseltme ya da deneme başlatma.
 - Yedek veri: vidIQ'nun ücretsiz araçları (vidiq_social_post_list vb.). vidIQ kredisi harcayan analiz araçları da
@@ -46,3 +48,9 @@ Dinlenen: —
 - 22-23 Aralık'ta YouTube'da zayıf kalanlar bayrak (245), Galton'un ikinci videosu (340) ve tuğla (412). Örnek
   sayısı az ve şablonlar yeni olduğu için dinlendirilmedi; 27 Aralık'ta yeniden bak.
 - 15-19 sn'lik eski videolar YouTube'da 22 sn ve üzerinden biraz iyiydi, ama dönem de farklıydı: kesin sonuç değil.
+
+## 25 Aralık verisi (Metricool)
+- TikTok'ta 16-24 Aralık ortanca izlenme: halkalar 150 (10 video), renk yarışı 85 (5), top sıralama 57 (5). Az örnekli:
+  Galton 517 ve 85; tuğla 101 ve 242; bayrak 63, 277, 56; "2 top → 400 top" 1052. Sayılar vidIQ'nunkilerle aynı.
+- YouTube kanalının günlük toplam izlenmesi: 9-15 Aralık ortalama ~2.700, 16-22 Aralık ~2.890. Toplam düşmedi; aynı dönemde
+  günlük video sayısı 2'den 3'e çıktığı için video başına düşen izlenme azaldı. 23-24 Aralık henüz gelmedi.
