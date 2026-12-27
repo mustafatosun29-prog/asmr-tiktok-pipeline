@@ -52,7 +52,7 @@ Durum: `bekliyor` (henüz yapılmadı), `deneme` (şablon yazıldı, kullanıcı
 | 15 | Toplar yazı oluyor | Yağan toplar yerleşip bir sayı ya da şekil oluşturur | kalan top | rotasyonda (`sim_katlama.py`, 14 ile birleşti) |
 | 16 | Domino zinciri | Tek dokunuşla uzayan, kıvrımlı zincir; sonda büyük taş. | devrilen taş | bekliyor |
 | 17 | Bölünen kutular | Top her sekişte büyür, kutusunu doldurunca kutu dörde bölünür; bizim yorumumuz: dört renk dört köşede yarışır. | 1 → 1.024 top, canlı % | rotasyonda (`sim_kutular.py`) |
-| 18 | Kesim sayısı | Bir şekil birkaç yavaş kesimden sonra çok hızlı kesilir, bir an durur, binlerce küpe dağılır. | "39 kesim = kaç parça?" | bekliyor (öncelikli) |
+| 18 | Kesim sayısı | Bir şekil birkaç yavaş kesimden sonra çok hızlı kesilir, bir an durur, binlerce küpe dağılır. | "39 kesim = kaç parça?" | rotasyonda (`sim_kesim.py`) |
 | 19 | Cam dayanır mı | Toplar cam zemine yağar, ağırlık sayacı artar, çatlaklar yayılır, cam kırılır. | ağırlık sayacı | bekliyor |
 | 20 | Kum saati | Binlerce top dar boğazdan akar; boşalınca saat döner, video başa sorunsuz bağlanır. | kalan top | bekliyor |
 | 21 | Patlamış mısır | Taneler ısınıp önce tek tek, sonra hep birden patlar ve tencereden taşar. | patlayan tane | bekliyor |

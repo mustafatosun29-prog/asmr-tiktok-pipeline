@@ -73,6 +73,7 @@ Her slotun şablonu sabit değildir; aşağıdaki listeden bir **dönüşümle**
 6. **Labirent yarışı** `scripts/sim_labirent.py` ("which color fills more?"; açıklamalarda maze/labyrinth geçer)
 7. **Katlanan toplar** `scripts/sim_katlama.py` ("1 ball doubles into 4,096"; açıklamalarda doubles/hidden picture geçer)
 8. **Bölünen kutular** `scripts/sim_kutular.py` ("which corner fills up first?"; açıklamalarda splits/corner geçer)
+9. **Kesim sayısı** `scripts/sim_kesim.py` ("38 cuts = how many pieces?"; açıklamalarda cuts/pieces geçer)
 
 Liste büyüyebilir: haftalık fikir ajanı QC'den ve bağımsız incelemeden geçen yeni şablonları sona ekler.
 

@@ -155,3 +155,17 @@ Uygulama: `scripts/sim_yaris.py <cikti.mp4> --tohum <tarih> [--sure 60] [--renk 
 - Üretim 4 çekirdekte ~1,5 dk sürer; komutu 10 dk zaman sınırıyla çalıştır. numba yoksa ücretsiz kurulur.
 - Açıklamada sayı ve tahmin sorusu olsun ("1 ball splits into 1,024. Which corner fills up first?"). "splits" ya da
   "corner" geçsin ki ertesi gün şablon tanınsın.
+
+## Kesim sayısı (27 Aralık'ta eklendi)
+- Şablon: `scripts/sim_kesim.py <cikti.mp4> --tohum <tarih> [--tema yilbasi] [--sekil oto|karpuz|gezegen|seker|kivi|ejder|portakal] [--dil en|tr]`.
+  Yılbaşı temasında şekiller `sus` ve `naneli`. Süre ~22-24 sn, 60 kare/sn.
+- Şekil üç yavaş kesimle bölünür (2, 4, 8 parça), sonra kesimler hızlanır, bir an durur ve gerçek fizikle küplere dökülür.
+  Sayaç gerçek parçayı sayar; kırıntılar dökülürken silinir ve sayılmaz.
+- Son 30 günde paylaşılan şekli tekrar etme: açıklamalara bak, `--sekil` ile farklı birini seç. Açıklamada şeklin adı geçsin.
+- Script dökülmeyi kendi denetler ve gerekirse 8 kez yeniden çözer. Çıktı satırında "desteksiz" ya da "zıplayan" 0 değilse başka
+  tohumla yeniden üret.
+- Final karesinde tepedeki parçalara bak: ucunun üstünde duran varsa başka tohum dene. Karpuz, kivi, portakal, şeker ve naneli
+  videoları ilk çıktıklarında kesimler, renkler ve final ayrıca dikkatle incelenmeli (onay gezegen, süs ve ejder videolarıyla verildi).
+- Üretim 4 çekirdekte ~4-5 dk sürer; komutu 10 dk zaman sınırıyla ya da arka planda çalıştır. numba yoksa ücretsiz kurulur.
+- Sonucu açıklamaya **yazma**, tahmin iste ("38 cuts through a watermelon. How many pieces?"). "cuts" ya da "pieces" geçsin ki
+  ertesi gün şablon tanınsın.
