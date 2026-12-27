@@ -30,7 +30,7 @@ son 14 günün paylaşımlarının izlenme verisine bakar ve bu dosyayı güncel
 - Yeni eklenen şablon ilk 2 haftasında dinlendirilmez.
 
 ## Bu haftanın ayarı
-Güncelleme: 2026-12-24 (kullanıcı izlenmelerin düştüğünü söyledi; ara ayar yapıldı)
+Güncelleme: 2026-12-27 (haftalık inceleme)
 
 Öne çıkan: İç içe halkalar
 Dinlenen: —
@@ -39,6 +39,7 @@ Dinlenen: —
 | Hafta | Öne çıkan | Dinlenen | Not |
 |---|---|---|---|
 | 24 Aralık (ara) | İç içe halkalar | — | aşağıdaki veri |
+| 27 Aralık | İç içe halkalar | — | ayar korundu; 25-27 Aralık verisi henüz yok; harcanan kredi 0 |
 
 ## 24 Aralık verisi
 - YouTube ortanca izlenme: 8-15 Aralık 1263, 16-21 Aralık 1056, 22-23 Aralık 578 (son günler henüz tam olgunlaşmadı).
@@ -54,3 +55,14 @@ Dinlenen: —
   Galton 517 ve 85; tuğla 101 ve 242; bayrak 63, 277, 56; "2 top → 400 top" 1052. Sayılar vidIQ'nunkilerle aynı.
 - YouTube kanalının günlük toplam izlenmesi: 9-15 Aralık ortalama ~2.700, 16-22 Aralık ~2.890. Toplam düşmedi; aynı dönemde
   günlük video sayısı 2'den 3'e çıktığı için video başına düşen izlenme azaldı. 23-24 Aralık henüz gelmedi.
+
+## 27 Aralık incelemesi
+- 25-27 Aralık'ın 18 paylaşımı tamamlandı, hata yok. Metricool'da TikTok videoları 24 Aralık'ta duruyor, YouTube'da video başına
+  izlenme hâlâ boş. vidIQ'da 3 kredi var, izlenme sorgusu 5 kredi: sorulmadı. Katlanan toplar için henüz sayı yok.
+- YouTube kanal toplamı: 23 Aralık 1.413, 24 Aralık 2.715. 23'ündeki düşüş bir günlük, ertesi gün normale döndü.
+- **Top sıralama dinlendirilmez:** TikTok'ta zayıf (ortanca 57) ama YouTube'da güçlü (24 Aralık vidIQ: 1.034-1.137, bir eski
+  video 2.998). Tek platforma bakıp karar verme.
+- En zayıf görünen bayrak (YouTube 744 ve 245; TikTok 63, 277, 56), ama iki haftalık koruma süresinde ve ortalaması genelin yarısının
+  altında değil. 3 Ocak'ta yeni verilerle bak.
+- Başlık kalıbı (TikTok'ta en çok izlenen 5 video): baştaki somut sayı ("26 rings, 1 ornament", "2 balls → 400 balls", "700 ornaments,
+  15 bins") ve sayı tahmini sorusu. "Headphones on", "slow night" gibi sakin açılışlar 74-150'de kaldı.

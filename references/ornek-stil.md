@@ -145,3 +145,13 @@ Uygulama: `scripts/sim_yaris.py <cikti.mp4> --tohum <tarih> [--sure 60] [--renk 
 - Üretim 4 çekirdekte ~1,5 dk sürer; komutu 10 dk zaman sınırıyla çalıştır. numba yoksa script kendisi kurar (ücretsiz).
 - Açıklamada sayı ve tahmin sorusu olsun ("1 ball → 4,096. What's the hidden picture?"), **cevabı yazma**.
   "doubles" ya da "hidden picture" geçsin ki ertesi gün şablon tanınsın.
+
+## Bölünen kutular (27 Aralık'ta eklendi)
+- Şablon: `scripts/sim_kutular.py <cikti.mp4> --tohum <tarih> [--tema yilbasi] [--dil en|tr]`. Süre ~27 sn, 60 kare/sn.
+- Top her sekişte büyür; kutusunu doldurunca kutu dörde bölünür (1 → 1.024 top). İlk bölünmeden sonra dört köşe dört
+  renkle yarışır, 256 küçük kutusunu ilk dolduran renk kazanır. Renkler ve kazanan tohumdan gelir, elle seçme.
+- Script sonucu erken belli olan yarışı kendisi eler. Çıktıdaki kazananı açıklamaya **yazma**.
+- `--final-yazi` finalde yalnızca kazananın üstündeki küçük satırı değiştirir.
+- Üretim 4 çekirdekte ~1,5 dk sürer; komutu 10 dk zaman sınırıyla çalıştır. numba yoksa ücretsiz kurulur.
+- Açıklamada sayı ve tahmin sorusu olsun ("1 ball splits into 1,024. Which corner fills up first?"). "splits" ya da
+  "corner" geçsin ki ertesi gün şablon tanınsın.

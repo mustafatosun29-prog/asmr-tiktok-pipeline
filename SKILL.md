@@ -72,6 +72,7 @@ Her slotun şablonu sabit değildir; aşağıdaki listeden bir **dönüşümle**
 5. **Galton tahtası** `scripts/sim_plinko.py` ("which bin wins?")
 6. **Labirent yarışı** `scripts/sim_labirent.py` ("which color fills more?"; açıklamalarda maze/labyrinth geçer)
 7. **Katlanan toplar** `scripts/sim_katlama.py` ("1 ball doubles into 4,096"; açıklamalarda doubles/hidden picture geçer)
+8. **Bölünen kutular** `scripts/sim_kutular.py` ("which corner fills up first?"; açıklamalarda splits/corner geçer)
 
 Liste büyüyebilir: haftalık fikir ajanı QC'den ve bağımsız incelemeden geçen yeni şablonları sona ekler.
 

@@ -9,7 +9,7 @@ Belirli bir oyunun ya da kanalın birebir kopyası yapılmaz.
 
 | Kaynak | Lisans | Son bakış |
 |---|---|---|
-| github.com/haiderfarooq3/physics-reel (en zengin kaynak, ~50 fikir) | MIT | 2026-12-24 |
+| github.com/haiderfarooq3/physics-reel (en zengin kaynak, ~50 fikir) | MIT | 2026-12-27 |
 | github.com/Steven-ODell/mesmer | belirtilmemiş | 2026-12-21 |
 | github.com/maybe-raven/multiply-or-release | MIT / Apache-2.0 | 2026-12-21 |
 | github.com/StanislavPetrovV/Python-Galton-Board- | MIT | 2026-12-21 |
@@ -18,6 +18,12 @@ Belirli bir oyunun ya da kanalın birebir kopyası yapılmaz.
 | github.com/ManvirBal08/satisfying-simulations | belirtilmemiş | 2026-12-24 (yalnızca README) |
 | github.com/modeusfloaaa/bounce-studio | belirtilmemiş | 2026-12-24 (yalnızca README) |
 | github.com/iamrahul25/satisfying-simulations | belirtilmemiş | 2026-12-24 (yalnızca README) |
+| github.com/oggynjack/slicez (Blender ile 3B meyve kesme; demo videosu incelendi) | MIT | 2026-12-27 |
+| github.com/lachlanspangler/PhysicsSims (fikir listesi ve izlenme araştırması) | belirtilmemiş | 2026-12-27 (belgeler) |
+| github.com/prakrbh/simreel | belirtilmemiş | 2026-12-27 (yalnızca README) |
+| github.com/bikramadhikari001/engaging-animations | README'de MIT | 2026-12-27 (yalnızca README) |
+| github.com/atlasman/pixpop | MIT | 2026-12-27 (yalnızca README) |
+| github.com/arqvdl/yt---p | belirtilmemiş | 2026-12-27 (yalnızca dosya listesi) |
 
 Haftalık ajan yeni kaynakları bu tabloya ekler, depolardaki örnek videoları (ör. docs/*.mp4) ffmpeg ile kareye
 böler ve inceler (kod çalıştırmaz), durumu "yapıldı" olan fikirleri işaretler.
@@ -45,6 +51,11 @@ Durum: `bekliyor` (henüz yapılmadı), `deneme` (şablon yazıldı, kullanıcı
 | 14 | Taşana kadar çoğalma | Pres/çene her kapandığında toplar katlanır, kap taşınca biter. İlk katlanma ilk saniyede olmalı. | dev top sayacı | rotasyonda (`sim_katlama.py`, 15 ile birleşti) |
 | 15 | Toplar yazı oluyor | Yağan toplar yerleşip bir sayı ya da şekil oluşturur | kalan top | rotasyonda (`sim_katlama.py`, 14 ile birleşti) |
 | 16 | Domino zinciri | Tek dokunuşla uzayan, kıvrımlı zincir; sonda büyük taş. | devrilen taş | bekliyor |
+| 17 | Bölünen kutular | Top her sekişte büyür, kutusunu doldurunca kutu dörde bölünür; bizim yorumumuz: dört renk dört köşede yarışır. | 1 → 1.024 top, canlı % | rotasyonda (`sim_kutular.py`) |
+| 18 | Kesim sayısı | Bir şekil birkaç yavaş kesimden sonra çok hızlı kesilir, bir an durur, binlerce küpe dağılır. | "39 kesim = kaç parça?" | bekliyor (öncelikli) |
+| 19 | Cam dayanır mı | Toplar cam zemine yağar, ağırlık sayacı artar, çatlaklar yayılır, cam kırılır. | ağırlık sayacı | bekliyor |
+| 20 | Kum saati | Binlerce top dar boğazdan akar; boşalınca saat döner, video başa sorunsuz bağlanır. | kalan top | bekliyor |
+| 21 | Patlamış mısır | Taneler ısınıp önce tek tek, sonra hep birden patlar ve tencereden taşar. | patlayan tane | bekliyor |
 
 Görsel dersler (physics-reel demo videosundan): iki satırlı kanca ve renkli ikinci satır, tek ve çok büyük canlı
 sayaç, parlama (glow), belirgin bir doruk anı.
