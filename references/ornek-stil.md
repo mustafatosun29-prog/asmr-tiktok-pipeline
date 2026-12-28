@@ -169,3 +169,11 @@ Uygulama: `scripts/sim_yaris.py <cikti.mp4> --tohum <tarih> [--sure 60] [--renk 
 - Üretim 4 çekirdekte ~4-5 dk sürer; komutu 10 dk zaman sınırıyla ya da arka planda çalıştır. numba yoksa ücretsiz kurulur.
 - Sonucu açıklamaya **yazma**, tahmin iste ("38 cuts through a watermelon. How many pieces?"). "cuts" ya da "pieces" geçsin ki
   ertesi gün şablon tanınsın.
+
+## Cam dayanır mı (28 Aralık'ta eklendi)
+- Şablon: `scripts/sim_cam.py <cikti.mp4> --tohum <tarih> [--tema yilbasi] [--dil en|tr]`. Süre ~21 sn, 60 kare/sn.
+- Toplar cam tabana yağar; cam esner, kızarır, çatlar. Ortada yanıltıcı bir duraklama olur, sonda "ONE MORE..." yazar ve son
+  top camı ortadan kırar. Kıran sayı (380-560) ve renkler tohumdan gelir, elle seçme.
+- Finaldeki sayıyı açıklamaya **yazma**, tahmin iste ("How many balls until the glass breaks?"). "glass" geçsin ki ertesi gün
+  şablon tanınsın.
+- Üretim 4 çekirdekte ~2-3 dk sürer; komutu 10 dk zaman sınırıyla çalıştır. numba yoksa ücretsiz kurulur.
