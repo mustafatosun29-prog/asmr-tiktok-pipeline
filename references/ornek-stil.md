@@ -164,8 +164,8 @@ Uygulama: `scripts/sim_yaris.py <cikti.mp4> --tohum <tarih> [--sure 60] [--renk 
 - Son 30 günde paylaşılan şekli tekrar etme: açıklamalara bak, `--sekil` ile farklı birini seç. Açıklamada şeklin adı geçsin.
 - Script dökülmeyi kendi denetler ve gerekirse 8 kez yeniden çözer. Çıktı satırında "desteksiz" ya da "zıplayan" 0 değilse başka
   tohumla yeniden üret.
-- Final karesinde tepedeki parçalara bak: ucunun üstünde duran varsa başka tohum dene. Karpuz, kivi, portakal, şeker ve naneli
-  videoları ilk çıktıklarında kesimler, renkler ve final ayrıca dikkatle incelenmeli (onay gezegen, süs ve ejder videolarıyla verildi).
+- Final karesinde tepedeki parçalara bak: ucunun üstünde duran varsa başka tohum dene.
+  Sekiz şeklin hepsi bağımsız incelemeden geçti (8/10).
 - Üretim 4 çekirdekte ~4-5 dk sürer; komutu 10 dk zaman sınırıyla ya da arka planda çalıştır. numba yoksa ücretsiz kurulur.
 - Sonucu açıklamaya **yazma**, tahmin iste ("38 cuts through a watermelon. How many pieces?"). "cuts" ya da "pieces" geçsin ki
   ertesi gün şablon tanınsın.

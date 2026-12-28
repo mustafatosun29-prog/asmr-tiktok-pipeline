@@ -18,7 +18,7 @@ SEKIL = {"karpuz": (0, (1.14, 0.96, 0.96)), "gezegen": (1, (1.0, 1.0, 1.0)), "se
          "sus": (6, (1.0, 1.0, 1.0)), "naneli": (7, (1.0, 1.0, 1.0))}
 NORMAL = ["karpuz", "gezegen", "seker", "kivi", "ejder", "portakal"]
 YILBASI = ["sus", "naneli"]
-ZEMIN = {"karpuz": (0.050, 0.120, 0.105), "gezegen": (0.030, 0.036, 0.090), "seker": (0.075, 0.045, 0.125), "kivi": (0.120, 0.080, 0.040),
+ZEMIN = {"karpuz": (0.050, 0.120, 0.105), "gezegen": (0.030, 0.036, 0.090), "seker": (0.075, 0.045, 0.125), "kivi": (0.045, 0.060, 0.150),
          "ejder": (0.110, 0.090, 0.230), "portakal": (0.035, 0.070, 0.130), "sus": (0.030, 0.085, 0.060), "naneli": (0.035, 0.075, 0.105)}
 YUK = 1.32                                  # şeklin merkez yüksekliği
 MERKEZ_Y = 1010                             # kamera hedefinin ekrandaki satırı
@@ -134,11 +134,12 @@ def doku(tur, x, y, z, r, dis):
             return (0.98 * g, 0.27 * g, 0.008), 0.6, 0.0
         q = math.sqrt(x * x + z * z)
         if r > 0.955: return (0.98, 0.33, 0.01), sp, em
-        if r > 0.885 or q < 0.075: return (0.95, 0.80, 0.55), 0.1, 0.0
-        u = (math.atan2(z, x) / math.pi * 5) % 1.0; d = min(u, 1 - u) * math.pi / 5 * q
+        if r > 0.885 or q < 0.035: return (0.95, 0.80, 0.55), 0.1, 0.0
+        u = (math.atan2(z, x) / math.pi * 5 + 0.25) % 1.0; d = min(u, 1 - u) * math.pi / 5 * q
         if d < 0.016: return (0.97, 0.76, 0.42), 0.1, 0.0
         g = 0.80 + 0.45 * gur(x * 9, y * 26, z * 9)
         return (1.0 * g, 0.30 * g, 0.012), 0.5, 0.0
+    if x * x + z * z < 0.022: return (0.92, 0.92, 0.92), 0.7, 0.0             # şeritler merkezde incelip tırtıklanmasın
     a = math.atan2(z, x) / math.pi * 4 + r * 1.5                             # naneli şeker: kırmızı-beyaz girdap
     u = abs((a % 1.0) - 0.5) * 2
     if u > 0.5: return (0.92, 0.92, 0.92), 0.7, 0.0
